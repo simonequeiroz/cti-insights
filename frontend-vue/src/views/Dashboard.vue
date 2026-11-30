@@ -13,6 +13,7 @@ import { exportarClientesCsv } from '../utils/exportarCsv'
 import { correlacaoPearson, faixasHistograma, pontosDispersao } from '../utils/estatistica'
 import GraficoDispersao from '../components/graficos/GraficoDispersao.vue'
 import GraficoHistograma from '../components/graficos/GraficoHistograma.vue'
+import GraficoDistribuicao from '../components/graficos/GraficoDistribuicao.vue'
 import {
   Chart,
   BarController,
@@ -1182,7 +1183,8 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
       </div>
 
 
-      <!-- ESTATÍSTICA DA CARTEIRA: dispersão e histograma.
+      <!-- ESTATÍSTICA DA CARTEIRA: dispersão, histograma e o faturamento de
+           cada cliente (caixa + pontos, sempre da seleção filtrada).
            Sem filtro: números do Python (estatisticas.graficos), quando ele
            manda; com filtro, ou sem esse bloco: calculados aqui
            (utils/estatistica.js), com o mesmo método. -->
@@ -1202,6 +1204,8 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
           <GraficoDispersao :pontos="pontosDispersaoTela" :correlacao="correlacaoTela" />
           <GraficoHistograma :faixas="faixasHistogramaTela" />
         </div>
+
+        <GraficoDistribuicao :clientes="clientesFiltrados" />
 
       </section>
 
