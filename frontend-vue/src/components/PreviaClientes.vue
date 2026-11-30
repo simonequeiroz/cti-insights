@@ -98,7 +98,7 @@ const formatarData = iso => {
     >
       <!-- Também no computador: a tela tem largura fixa e a coluna Serviços fica à direita -->
       <p class="sticky left-0 px-4 py-2 text-xs text-gray-500" aria-hidden="true">Role para o lado para ver todas as colunas →</p>
-      <table class="w-full min-w-[960px] text-left text-xs">
+      <table class="w-full min-w-[960px] text-left text-sm">
         <thead class="bg-gray-50">
           <tr>
             <th class="px-4 py-3 font-semibold text-gray-500">Código</th>
@@ -134,7 +134,7 @@ const formatarData = iso => {
               </span>
               <span
                 v-if="corrigido(cliente, 'consultor')"
-                class="mt-0.5 block text-[11px] text-gray-500"
+                class="mt-0.5 block text-xs text-gray-500"
               >era: {{ cliente.etl_original.consultor }}</span>
             </td>
 
@@ -146,7 +146,7 @@ const formatarData = iso => {
               </span>
               <span
                 v-if="corrigido(cliente, 'segmento')"
-                class="mt-0.5 block text-[11px] text-gray-500"
+                class="mt-0.5 block text-xs text-gray-500"
               >era: {{ cliente.etl_original.segmento }}</span>
               <span
                 v-if="segmentosDescartados.includes(cliente.segmento)"
@@ -166,7 +166,7 @@ const formatarData = iso => {
               </span>
               <span
                 v-if="corrigido(cliente, 'nivel_cliente')"
-                class="mt-0.5 block text-[11px] text-gray-500"
+                class="mt-0.5 block text-xs text-gray-500"
               >era: {{ cliente.etl_original.nivel_cliente }}</span>
             </td>
 

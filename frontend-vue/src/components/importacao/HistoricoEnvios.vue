@@ -89,7 +89,7 @@ const statusInfo = item => {
 
       <div v-else class="relative overflow-x-auto">
         <p class="sticky left-0 px-4 py-2 text-xs text-gray-500 sm:hidden" aria-hidden="true">Arraste para o lado para ver todas as colunas →</p>
-        <table class="w-full min-w-[760px] text-left text-xs">
+        <table class="w-full min-w-[760px] text-left text-sm">
           <caption class="sr-only">Planilhas enviadas e alterações na carteira, da mais recente para a mais antiga</caption>
 
           <thead class="bg-gray-50 text-gray-500">
@@ -108,7 +108,7 @@ const statusInfo = item => {
               <tr class="border-t border-gray-100 transition-colors hover:bg-gray-50">
                 <th scope="row" class="px-6 py-4 font-medium text-cti-grafite">
                   {{ origem(item).titulo }}
-                  <span class="mt-0.5 block text-[11px] font-normal text-gray-400">{{ origem(item).detalhe }}</span>
+                  <span class="mt-0.5 block text-xs font-normal text-gray-400">{{ origem(item).detalhe }}</span>
                 </th>
 
                 <td class="px-6 py-4 text-gray-500">
@@ -131,7 +131,7 @@ const statusInfo = item => {
                   <button
                     v-if="item.mensagem"
                     type="button"
-                    class="mt-1.5 block text-[11px] font-semibold text-cti-azul hover:underline"
+                    class="mt-1.5 block text-xs font-semibold text-cti-azul hover:underline"
                     :aria-expanded="detalhesAbertos.has(item.id)"
                     @click="alternarDetalhes(item.id)"
                   >
