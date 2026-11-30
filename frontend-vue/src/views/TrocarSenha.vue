@@ -35,15 +35,15 @@ const salvar = async () => {
     return
   }
   if (novaSenha.value.length < 8) {
-    erro.value = 'A senha nova deve ter ao menos 8 caracteres.'
+    erro.value = 'A nova senha deve conter no mínimo 8 caracteres.'
     return
   }
   if (novaSenha.value !== confirmacao.value) {
-    erro.value = 'A confirmação não é igual à senha nova.'
+    erro.value = 'A confirmação não é igual à nova senha.'
     return
   }
   if (novaSenha.value === senhaAtual.value) {
-    erro.value = 'A senha nova deve ser diferente da atual.'
+    erro.value = 'A nova senha deve ser diferente da atual.'
     return
   }
 
@@ -88,12 +88,12 @@ const classeCampo = 'w-full rounded-md border border-gray-300 px-4 py-3 text-sm 
         class="w-full max-w-md rounded-xl border-t-4 border-cti-laranja bg-white p-6 shadow-lg ring-1 ring-gray-200 sm:p-8"
       >
         <h1 id="trocar-senha-titulo" class="text-2xl font-bold text-cti-grafite">
-          {{ obrigatorio ? 'Crie uma senha nova' : 'Trocar senha' }}
+          {{ obrigatorio ? 'Defina sua nova senha' : 'Trocar senha' }}
         </h1>
 
         <p class="mt-2 text-sm text-gray-500">
           <template v-if="obrigatorio">
-            Você entrou com uma senha temporária. Para continuar, crie uma senha só sua.
+            Você entrou com uma senha temporária. Para continuar, defina uma nova senha pessoal.
           </template>
           <template v-else>
             Confirme a senha atual e escolha uma nova.
@@ -105,7 +105,7 @@ const classeCampo = 'w-full rounded-md border border-gray-300 px-4 py-3 text-sm 
           role="status"
           class="mt-5 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
         >
-          Senha trocada. Use a senha nova no próximo acesso.
+          Senha trocada. Use a nova senha no próximo acesso.
         </p>
 
         <form class="mt-6 space-y-4" novalidate @submit.prevent="salvar">
@@ -120,18 +120,18 @@ const classeCampo = 'w-full rounded-md border border-gray-300 px-4 py-3 text-sm 
           </label>
 
           <label class="block text-xs font-semibold uppercase tracking-wide text-cti-grafite">
-            Senha nova
+            Nova senha
             <input
               v-model="novaSenha"
               :type="mostrar ? 'text' : 'password'"
               autocomplete="new-password"
               :class="[classeCampo, 'mt-2 font-normal normal-case tracking-normal']"
             />
-            <span class="mt-1 block text-xs font-normal normal-case tracking-normal text-gray-500">Mínimo de 8 caracteres.</span>
+            <span class="mt-1 block text-xs font-normal normal-case tracking-normal text-gray-500">A senha deve conter no mínimo 8 caracteres.</span>
           </label>
 
           <label class="block text-xs font-semibold uppercase tracking-wide text-cti-grafite">
-            Confirme a senha nova
+            Confirme a nova senha
             <input
               v-model="confirmacao"
               :type="mostrar ? 'text' : 'password'"
@@ -158,13 +158,13 @@ const classeCampo = 'w-full rounded-md border border-gray-300 px-4 py-3 text-sm 
             :disabled="salvando"
             class="w-full rounded-md bg-cti-azul px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-cti-azul-escuro disabled:opacity-70"
           >
-            {{ salvando ? 'Salvando...' : (obrigatorio ? 'Salvar e entrar' : 'Trocar senha') }}
+            {{ salvando ? 'Salvando...' : (obrigatorio ? 'Definir senha e acessar' : 'Trocar senha') }}
           </button>
         </form>
 
         <p v-if="obrigatorio" class="mt-6 text-center text-sm text-gray-500">
           Não é você?
-          <button type="button" class="font-medium text-cti-azul hover:underline" @click="sair">Sair</button>
+          <button type="button" class="font-medium text-cti-azul hover:underline" @click="sair">Sair da conta</button>
         </p>
       </section>
 
