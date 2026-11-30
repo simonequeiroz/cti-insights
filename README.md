@@ -4,6 +4,9 @@ Sistema de tratamento e análise de dados comerciais do Provedor CTI, desenvolvi
 no **Projeto Integrador II** do SENAI "Roberto Mange" (ADS, Turma B, CSTADS126N2)
 pelo grupo **Data Pulse**.
 
+**Sistema publicado:** https://cti-insights-gamma.vercel.app · como foi
+publicado: [docs/DEPLOY.md](docs/DEPLOY.md)
+
 ## O problema
 
 A carteira de clientes do Provedor CTI é controlada em planilhas Excel, sem

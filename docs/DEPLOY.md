@@ -4,6 +4,13 @@ Como o sistema foi publicado: **front na Vercel**, **Java e Python no Render**
 e **banco no Neon**. Segue o guia de deploy da disciplina (Render + Vercel),
 com os ajustes que o nosso projeto exige (tabela no fim).
 
+| Peça | Endereço publicado (29/11/2026) |
+|---|---|
+| Site (Vercel) | https://cti-insights-gamma.vercel.app |
+| Java (Render) | https://cti-insights-api-e2e2.onrender.com/api/health |
+| Python (Render) | https://cti-insights-python.onrender.com/saude |
+| Banco | Neon, projeto `cti-insights` (São Paulo) |
+
 ```
 Navegador ──► Vercel (Vue)
                  │  /api/...  (a Vercel repassa para o Java)
@@ -66,6 +73,10 @@ $b = New-Object byte[] 20; [Security.Cryptography.RandomNumberGenerator]::Create
 **Teste:** `https://cti-insights-python.onrender.com/saude` → `{"status":"ok"}`.
 Anote o endereço exato que o Render mostrar no topo da página do serviço.
 
+> O `/saude` só mostra que o Python ligou: ele **não** usa o banco nem a
+> chave. Senha do banco ou `ETL_API_KEY` errada só aparecem na importação
+> (passo 6, teste 5), no log do Python.
+
 ## 2. Java no Render
 
 **+ New** → **Web Service** → mesmo repositório.
@@ -84,7 +95,7 @@ Anote o endereço exato que o Render mostrar no topo da página do serviço.
 | Variável | Valor |
 |---|---|
 | `DB_URL` | `jdbc:postgresql://HOST/neondb?sslmode=require` (HOST com `-pooler`, igual ao `backend-java/.env`) |
-| `DB_USER` · `DB_PASSWORD` | os mesmos do Python |
+| `DB_USER` · `DB_PASSWORD` | os mesmos do Python (precisam ser **idênticos** nos dois serviços) |
 | `ETL_URL` | endereço do Python, **sem `/etl` e sem `/` no fim**. Ex.: `https://cti-insights-python.onrender.com` |
 | `ETL_API_KEY` | a **mesma** do Python |
 | `ETL_READ_TIMEOUT` | `120s` (o Python pode estar acordando) |
@@ -142,8 +153,30 @@ Sem `/` no fim. Para aceitar também o ambiente local, separe por vírgula:
 | 2 | `…api…onrender.com/api/health` | `{"status":"ok"}` |
 | 3 | site na Vercel | tela inicial |
 | 4 | login com o administrador | entra, sem erro no F12 → Console |
-| 5 | Importar → `dados.xlsx` | importação concluída, 32 clientes |
+| 5 | Importar → `dados.xlsx` → ir **até a tela verde** | "32 clientes importados" e uma linha nova no Histórico da carteira |
 | 6 | Dashboard → F5 | continua na tela, com gráficos e insights |
+
+O teste 5 é o único que passa por todas as peças (site → Java → Python →
+banco). Se ele não deixar uma linha nova no histórico, a importação não
+chegou ao servidor.
+
+## Problemas que encontramos (e como resolvemos)
+
+| Sintoma | Onde estava a pista | Causa | Correção |
+|---|---|---|---|
+| Java: `Port scan timeout reached` | Log do Java | No plano gratuito (0,1 de processador) o Spring não ligava a tempo | `Dockerfile` com CDS e compilador C1: liga cerca de 2× mais rápido |
+| Java: `HTTP ERROR 502` e, no log, `Driver ... claims to not accept jdbcUrl` | Log do Java | `DB_URL` só com o endereço do servidor | Completar: `jdbc:postgresql://HOST-pooler.../neondb?sslmode=require` |
+| Vercel repassaria para um Java inexistente | Endereço no topo do serviço no Render | O Render deu `cti-insights-api-e2e2` (o nome já existia) | `vercel.json` com o endereço real |
+| Importação: "Não foi possível concluir o ETL" | Log do **Python**: `POST /etl ... 401 Unauthorized` | `ETL_API_KEY` diferente no Java e no Python | Copiar a chave do Java para o Python |
+| O mesmo aviso, com outra causa | Log do **Python**: `password authentication failed for user` | `DB_PASSWORD` errada no Python | Copiar `DB_USER` e `DB_PASSWORD` do Java para o Python |
+
+Dicas:
+- O Java não registra o motivo das falhas do ETL: procure no log do Python.
+- No log do Python, as linhas `Network is unreachable` com endereços IPv6
+  (`2600:...`) são normais no Render. O motivo real está na linha com o
+  endereço IPv4 (só números e pontos). Use a busca do log (ex.: `password`).
+- Para trocar só uma variável, use **Save and deploy** (religa com a imagem
+  pronta, 2 a 5 min). **Save, rebuild, and deploy** monta tudo de novo (~30 min).
 
 ## Diferenças em relação ao guia da disciplina
 
