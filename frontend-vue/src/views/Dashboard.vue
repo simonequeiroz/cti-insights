@@ -10,10 +10,9 @@ import { contar, formatarDataHora } from '../utils/datas'
 import { dentroDoPeriodo, periodoInvertido } from '../utils/periodo'
 import { analisarUpsell } from '../utils/upsell'
 import { exportarClientesCsv } from '../utils/exportarCsv'
-import { correlacaoPearson, faixasHistograma, pontosDispersao, resumoBoxplotPorSegmento } from '../utils/estatistica'
+import { correlacaoPearson, faixasHistograma, pontosDispersao } from '../utils/estatistica'
 import GraficoDispersao from '../components/graficos/GraficoDispersao.vue'
 import GraficoHistograma from '../components/graficos/GraficoHistograma.vue'
-import GraficoBoxplot from '../components/graficos/GraficoBoxplot.vue'
 import {
   Chart,
   BarController,
@@ -128,7 +127,7 @@ const clientesFiltrados = computed(() => {
   })
 })
 
-// Estatística da carteira (dispersão, histograma e boxplot). Mesma regra do
+// Estatística da carteira (dispersão e histograma). Mesma regra do
 // resto da tela: sem filtro, usa o que o Python calculou (bloco "graficos"
 // do JSON, quando existir); com filtro, calcula com os clientes filtrados.
 const graficosPython = computed(() => estatisticas.value?.graficos ?? null)
@@ -145,10 +144,6 @@ const correlacaoTela = computed(() => {
 
 const faixasHistogramaTela = computed(() =>
   graficosPython.value?.histograma ?? faixasHistograma(clientesFiltrados.value))
-
-// Boxplot por segmento (segmento × faturamento_anual)
-const boxplotTela = computed(() =>
-  graficosPython.value?.boxplotPorSegmento ?? resumoBoxplotPorSegmento(clientesFiltrados.value))
 
 // "Top 10 clientes por faturamento" (a lista completa fica na tela Clientes)
 const top10Clientes = computed(() => [...clientesFiltrados.value]
@@ -1187,7 +1182,7 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
       </div>
 
 
-      <!-- ESTATÍSTICA DA CARTEIRA: dispersão, histograma e boxplot.
+      <!-- ESTATÍSTICA DA CARTEIRA: dispersão e histograma.
            Sem filtro: números do Python (estatisticas.graficos), quando ele
            manda; com filtro, ou sem esse bloco: calculados aqui
            (utils/estatistica.js), com o mesmo método. -->
@@ -1207,8 +1202,6 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
           <GraficoDispersao :pontos="pontosDispersaoTela" :correlacao="correlacaoTela" />
           <GraficoHistograma :faixas="faixasHistogramaTela" />
         </div>
-
-        <GraficoBoxplot :segmentos="boxplotTela" />
 
       </section>
 

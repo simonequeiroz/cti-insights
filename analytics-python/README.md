@@ -41,10 +41,10 @@ amostras/           JSON de exemplo para testar sem backend e sem banco
 ```
 
 ## Gráficos de estatística (bloco `graficos`)
-O Dashboard mostra três gráficos do faturamento: **dispersão**, **histograma**
-e **boxplot por segmento** (segmento × faturamento_anual, como pede a planilha
-"Ciência de Dados" da disciplina; desenhado com Chart.js e o plugin
-`@sgratzl/chartjs-chart-boxplot`). Enquanto o `analise.py` não envia o bloco `graficos`, o front
+O Dashboard mostra dois gráficos de estatística do faturamento: **dispersão**
+e **histograma**. Não há gráfico de boxplot: os quartis, a mediana, o mínimo e
+o máximo ficam só nos cálculos do Python (bloco `resumo` e `porSegmento`).
+Enquanto o `analise.py` não envia o bloco `graficos`, o front
 calcula com a lista de clientes ([`utils/estatistica.js`](../frontend-vue/src/utils/estatistica.js)),
 com o mesmo método do pandas e do scipy (conferido: diferença menor que 10⁻¹²).
 Com filtro ligado, o front sempre calcula, como no resto da tela.
@@ -55,28 +55,11 @@ Para o Python passar a enviar esses números, acrescente ao JSON de
 ```json
 "graficos": {
   "dispersao": [{ "nome": "Hospital Vida", "servicos": 3, "faturamento": 6900000.0 }],
-  "histograma": [{ "de": 0, "ate": 2000000, "clientes": 20 }],
-  "boxplotPorSegmento": [
-    {
-      "segmento": "Comércio", "clientes": 8,
-      "minimo": 450000.0, "q1": 595000.0, "mediana": 695000.0, "q3": 832500.0, "maximo": 3400000.0,
-      "limiteInferior": 238750.0, "limiteSuperior": 1188750.0,
-      "bigodeInferior": 450000.0, "bigodeSuperior": 990000.0,
-      "outliers": [{ "nome": "Supermercado União", "faturamento": 3400000.0 }]
-    }
-  ]
+  "histograma": [{ "de": 0, "ate": 2000000, "clientes": 20 }]
 }
 ```
 
-(Os números acima mostram só o formato; não são os da carteira atual.)
-
 Regras, iguais às do front:
-- **Boxplot:** uma entrada por segmento, em ordem alfabética
-  (`df.groupby("segmento")`). Quartis e outliers calculados **dentro de cada
-  segmento**.
-- **Quartis:** `Series.quantile()` (método linear, o padrão do pandas).
-- **Outliers:** abaixo de `Q1 − 1,5 × IQR` ou acima de `Q3 + 1,5 × IQR`. Os
-  bigodes vão até o último cliente dentro desses limites.
 - **Histograma:** faixas de tamanho "redondo" (1, 2, 2,5 ou 5 × 10ⁿ). O número
   de faixas segue a regra de Sturges (`1 + log₂ n`), entre 3 e 10. Cada faixa
   inclui o início e exclui o fim; a última inclui também o fim.
