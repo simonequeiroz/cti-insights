@@ -1273,10 +1273,10 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
                   class="border-t border-gray-100 align-top"
                 >
                   <th scope="row" class="px-4 py-3 font-medium text-cti-grafite">{{ cliente.nome_cliente }}</th>
-                  <td class="px-4 py-3 text-gray-600">{{ cliente.consultor }}</td>
+                  <td class="whitespace-nowrap px-4 py-3 text-gray-600">{{ cliente.consultor }}</td>
                   <td class="px-4 py-3 text-gray-600">{{ cliente.segmento }}</td>
                   <td class="whitespace-nowrap px-4 py-3 text-right text-gray-600">{{ formatarMoedaInteira(cliente.faturamento || 0) }}</td>
-                  <td class="px-4 py-3 text-xs text-gray-600">
+                  <td class="px-4 py-3 text-gray-600">
                     <p v-for="motivo in motivos" :key="motivo">{{ motivo }}</p>
                   </td>
                 </tr>
