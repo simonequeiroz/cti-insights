@@ -32,6 +32,15 @@ def _p(p) -> str:                                                               
 
 def gerar_insights(resumo, por_segmento, por_nivel, por_consultor, por_servico, por_mes, correlacao, qui_quadrado=None) -> list[str]:  # gerar_insights: monta frases em português com os achados
     ins: list[str] = []                                                             # lista de frases
+
+    # Curva ABC primeiro: a concentração da receita é o achado mais importante para a gestão comercial
+    a = next((n for n in por_nivel if n["nivel"] == "A"), None)                     # procura o nível A
+    if a:                                                                           # se existe
+        sujeito = "O único cliente nível A representa" if a["clientes"] == 1 else f"Os {a['clientes']} clientes nível A representam"  # singular ou plural
+        apenas = "apenas " if a["percentual"] < a["percentualFaturamento"] else ""  # "apenas" só quando são poucos clientes para muito faturamento
+        ins.append(f"{sujeito} {_virg(a['percentualFaturamento'])}% do faturamento total, "  # frase do nível A
+                   f"com {apenas}{_virg(a['percentual'])}% dos clientes.")          # (continuação)
+
     segs = _empatados(por_segmento, "clientes")                                     # segmento(s) com mais clientes (pode haver empate)
     top = segs[0]                                                                   # o primeiro deles (os números são iguais em caso de empate)
     if len(segs) == 1:                                                              # um segmento só na frente
@@ -45,13 +54,6 @@ def gerar_insights(resumo, por_segmento, por_nivel, por_consultor, por_servico, 
                    "poucos clientes muito grandes puxam a média para cima, então a mediana descreve melhor o cliente típico.")  # (continuação) poucos clientes grandes puxam a média
     elif resumo["media"] and resumo["mediana"]:                                     # senão, se são parecidas
         ins.append(f"Média ({brl(resumo['media'])}) e mediana ({brl(resumo['mediana'])}) são próximas: a carteira é equilibrada.")  # frase de equilíbrio
-
-    a = next((n for n in por_nivel if n["nivel"] == "A"), None)                     # procura o nível A
-    if a:                                                                           # se existe
-        sujeito = "O único cliente nível A representa" if a["clientes"] == 1 else f"Os {a['clientes']} clientes nível A representam"  # singular ou plural
-        apenas = "apenas " if a["percentual"] < a["percentualFaturamento"] else ""  # "apenas" só quando são poucos clientes para muito faturamento
-        ins.append(f"{sujeito} {_virg(a['percentualFaturamento'])}% do faturamento total, "  # frase do nível A
-                   f"com {apenas}{_virg(a['percentual'])}% dos clientes.")          # (continuação)
 
     cons = _empatados(por_consultor, "faturamentoTotal")                            # consultor(es) com maior faturamento (pode haver empate)
     maior = cons[0]                                                                 # o primeiro deles
@@ -79,7 +81,13 @@ def gerar_insights(resumo, por_segmento, por_nivel, por_consultor, por_servico, 
 
     if correlacao["pearson"] is not None:                                           # se a correlação foi calculada
         p = f"; {_p(correlacao['p'])}" if correlacao["p"] is not None else ""      # valor-p, quando existe
-        ins.append(correlacao["interpretacao"].rstrip(".") + f" (r de Pearson = {_virg(correlacao['pearson'])}{p}).")  # frase da correlação
+        numeros = f"(r de Pearson = {_virg(correlacao['pearson'])}{p})"            # r e p entre parênteses
+        frase = correlacao["interpretacao"]                                         # frase da análise
+        if ". " in frase:                                                           # frase com duas partes ("…5%. Isso não prova…")
+            primeira, resto = frase.split(". ", 1)                                  # os números vão depois da primeira parte
+            ins.append(f"{primeira} {numeros}. {resto}")                            # frase da correlação
+        else:                                                                       # frase de uma parte só
+            ins.append(f"{frase.rstrip('.')} {numeros}.")                           # frase da correlação
 
     if qui_quadrado and qui_quadrado["interpretacao"]:                              # se o qui-quadrado foi calculado
         ins.append(qui_quadrado["interpretacao"])                                   # frase do teste segmento × nível (já com o aviso de amostra pequena)

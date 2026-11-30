@@ -64,7 +64,8 @@ Regras, iguais às do front:
   de faixas segue a regra de Sturges (`1 + log₂ n`), entre 3 e 10. Cada faixa
   inclui o início e exclui o fim; a última inclui também o fim.
 - **Correlação:** o gráfico usa o bloco `correlacao`, que já existe. Se
-  `p ≥ 0,05`, a tela escreve "Sem relação clara".
+  `p ≥ 0,05`, a tela escreve "Sem relação estatisticamente significativa" (sem
+  afirmar que a relação não existe).
 
 ## Qui-quadrado (bloco `quiQuadrado`)
 Testa se o **nível do cliente (A/B/C) depende do segmento**, como pede a
@@ -83,10 +84,12 @@ na tabela de contingência `pd.crosstab(segmento, nivel_cliente)`.
 Como a frase é escrita (vai para os insights):
 - **p < 0,05:** "Há associação (fraca, moderada ou forte)". A força vem do
   **V de Cramér**: forte ≥ 0,5; moderada ≥ 0,3.
-- **p ≥ 0,05:** "Sem associação clara".
+- **p ≥ 0,05:** "Não foi identificada associação estatisticamente
+  significativa… ao nível de 5%", com o aviso de que isso não prova que a
+  associação não exista.
 - **Regra de Cochran:** se mais de 20% das células têm frequência esperada
-  menor que 5 (ou alguma menor que 1), a frase avisa que o resultado é **só
-  indicativo**. Com a carteira de 32 clientes e 18 combinações de segmento e
+  menor que 5 (ou alguma menor que 1), a frase avisa que o resultado **deve
+  ser lido com cautela**. Com a carteira de 32 clientes e 18 combinações de segmento e
   nível, é o que acontece.
 
 A frase só aparece no Dashboard depois que a planilha é importada de novo,

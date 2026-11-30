@@ -135,7 +135,7 @@ export function interpretarCorrelacao(correlacao) {
   }
   const { pearson: r, p } = correlacao
   if (p !== null && p !== undefined && p >= 0.05) {
-    return 'Sem relação clara: ter mais serviços não indica, nesta base, faturamento maior ou menor.'
+    return 'Sem relação estatisticamente significativa (ao nível de 5%): nesta base, não dá para afirmar que clientes com mais serviços faturam mais ou menos.'
   }
   const forca = Math.abs(r) >= 0.7 ? 'forte' : Math.abs(r) >= 0.4 ? 'moderada' : 'fraca'
   return r > 0

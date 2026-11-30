@@ -158,6 +158,12 @@ Os prints e a saída dos testes estão em [`evidencias/entrega-final/`](../evide
   "forte" com valor-p < 0,05; acima disso, a frase diz "sem relação clara".
   A frase do consultor ficou neutra (não supõe o gênero pelo nome), os
   empates aparecem com todos os nomes e "VoIP" não vira mais "Voip".
+- **Corrigido em 30/11:** com p ≥ 0,05, as frases da correlação e do
+  qui-quadrado dizem "não foi identificada relação/associação
+  estatisticamente significativa ao nível de 5%" e avisam que isso não prova
+  que ela não exista. Não afirmam mais a ausência de relação. A Curva ABC
+  passou a ser o primeiro insight, por ser o achado mais importante para a
+  gestão comercial.
 
 **Melhorias futuras realistas:**
 1. Sugerir a correção de erros de digitação próximos de um segmento conhecido
