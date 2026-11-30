@@ -11,7 +11,6 @@
     "format": "prettier --write src"
   },
   "dependencies": {
-    "@sgratzl/chartjs-chart-boxplot": "^4.4.5",
     "@tailwindcss/vite": "^4.3.3",
     "axios": "^1.21.1",
     "chart.js": "^4.5.1",

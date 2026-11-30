@@ -1,26 +1,14 @@
-// Cálculos dos gráficos de estatística do Dashboard: dispersão, histograma e
-// boxplot do faturamento (por segmento).
+// Cálculos dos gráficos de estatística do Dashboard: dispersão e histograma
+// do faturamento.
 //
 // Sem filtro, o Dashboard usa os números que o Python grava
 // (estatisticas.graficos). Com filtro (segmento, nível ou período), ou
 // enquanto o Python não manda esse bloco, calcula aqui com a lista de
 // clientes que já está na tela. Os dois lados seguem o mesmo método, para
-// os números baterem:
-// - quartis pelo método linear, o padrão do pandas (Series.quantile);
-// - outliers pela regra de 1,5 × IQR (distância entre Q1 e Q3);
-// - correlação de Pearson com p-valor bicaudal (como o scipy.stats.pearsonr).
+// os números baterem (correlação de Pearson com p-valor bicaudal, como o
+// scipy.stats.pearsonr). Quartis e mediana ficam só no Python (analise.py).
 
 const numero = valor => Number(valor) || 0
-
-// Quantil pelo método linear: posição (n - 1) × p na lista ordenada; entre
-// dois valores, interpola. Ex.: Q1 de [10, 20, 30, 40] = 17,5.
-export function quantil(ordenados, p) {
-  if (!ordenados.length) return null
-  const posicao = (ordenados.length - 1) * p
-  const abaixo = Math.floor(posicao)
-  const acima = Math.ceil(posicao)
-  return ordenados[abaixo] + (ordenados[acima] - ordenados[abaixo]) * (posicao - abaixo)
-}
 
 // Pontos da dispersão: um por cliente (nº de serviços × faturamento)
 export function pontosDispersao(clientes) {
@@ -29,53 +17,6 @@ export function pontosDispersao(clientes) {
     servicos: (cliente.servicos || []).length,
     faturamento: numero(cliente.faturamento)
   }))
-}
-
-// Boxplot: os 5 números (mínimo, Q1, mediana, Q3, máximo), os limites da
-// regra de 1,5 × IQR e os clientes fora desses limites (outliers). Os
-// "bigodes" vão até o último cliente dentro dos limites.
-export function resumoBoxplot(clientes) {
-  const lista = clientes
-    .map(cliente => ({ nome: cliente.nome_cliente, faturamento: numero(cliente.faturamento) }))
-    .sort((a, b) => a.faturamento - b.faturamento)
-  if (!lista.length) return null
-
-  const valores = lista.map(item => item.faturamento)
-  const q1 = quantil(valores, 0.25)
-  const q3 = quantil(valores, 0.75)
-  const iqr = q3 - q1
-  const limiteInferior = q1 - 1.5 * iqr
-  const limiteSuperior = q3 + 1.5 * iqr
-  const dentro = valores.filter(valor => valor >= limiteInferior && valor <= limiteSuperior)
-
-  return {
-    minimo: valores[0],
-    q1,
-    mediana: quantil(valores, 0.5),
-    q3,
-    maximo: valores[valores.length - 1],
-    limiteInferior,
-    limiteSuperior,
-    bigodeInferior: dentro[0],
-    bigodeSuperior: dentro[dentro.length - 1],
-    outliers: lista.filter(item => item.faturamento < limiteInferior || item.faturamento > limiteSuperior)
-  }
-}
-
-// Boxplot por segmento (segmento × faturamento_anual, como pede a planilha
-// "Ciência de Dados" da disciplina): um resumo de 5 números para cada
-// segmento, com os outliers calculados dentro do próprio segmento.
-// Segmentos em ordem alfabética, como nos filtros.
-export function resumoBoxplotPorSegmento(clientes) {
-  const grupos = new Map()
-  clientes.forEach(cliente => {
-    const segmento = cliente.segmento || 'Sem segmento'
-    if (!grupos.has(segmento)) grupos.set(segmento, [])
-    grupos.get(segmento).push(cliente)
-  })
-  return [...grupos.keys()]
-    .sort((a, b) => a.localeCompare(b, 'pt-BR'))
-    .map(segmento => ({ segmento, clientes: grupos.get(segmento).length, ...resumoBoxplot(grupos.get(segmento)) }))
 }
 
 // Arredonda o tamanho da faixa para um número "redondo" (1, 2, 2,5 ou 5 ×
