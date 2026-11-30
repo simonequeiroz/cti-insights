@@ -38,7 +38,7 @@ await p.route('**/api/uploads', async r => {
   r.fulfill({ status:201, contentType:'application/json', body: JSON.stringify({ id:999, tipoOperacao:'UPLOAD', nomeArquivo:`${ARQUIVOS}/carteira-cliente.csv`, dataHora:new Date().toISOString(), status:'NORMALIZADO', linhasLidas:6, mensagem:'', enviadoPor:'Simone Queiroz', linhasImportadas:2 }) })
 })
 const revisao = (await p.locator('main').innerText()).replace(/\s+/g,' ')
-confere('"Prontas para importar" já desconta o segmento descartado', /Prontas para importar 2 \+1 descartado \(segmento\)/.test(revisao))
+confere('"Podem ser importadas" já desconta o segmento descartado', /Podem ser importadas 2 \+1 descartado \(segmento\)/.test(revisao))
 await p.getByRole('button',{name:/continuar/i}).first().click(); await p.waitForTimeout(500)
 // Mais da metade da carteira sai: o botão só libera depois de marcar a ciência
 const botaoImportar = p.getByRole('button',{name:/Importar \d/})

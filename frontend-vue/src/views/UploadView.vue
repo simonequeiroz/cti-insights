@@ -1,5 +1,6 @@
 <script setup>
-import { nextTick, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
 import { useUploadStore } from '../stores/uploadStore'
 import { useClientesStore } from '../stores/clientesStore'
 import Sidebar from '../components/Sidebar.vue'
@@ -45,6 +46,26 @@ const confirmar = async () => {
     irPara(4)
   }
 }
+
+// Saiu no meio (revisão ou confirmação) achando que já tinha importado:
+// avisa antes de trocar de tela ou fechar a aba. A ida para o login
+// (sair ou sessão expirada) não pergunta.
+const importacaoPendente = () => Boolean(upload.analise) && !upload.carregando
+const AVISO_SAIDA = 'A importação ainda não foi concluída: nada foi salvo. Sair mesmo assim?'
+
+onBeforeRouteLeave(to => {
+  if (to.path.startsWith('/login') || !importacaoPendente()) return true
+  return window.confirm(AVISO_SAIDA)
+})
+
+const aoFecharAba = event => {
+  if (!importacaoPendente()) return
+  event.preventDefault()
+  event.returnValue = ''
+}
+
+onMounted(() => window.addEventListener('beforeunload', aoFecharAba))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', aoFecharAba))
 
 const novaImportacao = () => {
   registroConcluido.value = null

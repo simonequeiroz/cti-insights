@@ -18,7 +18,8 @@ defineProps({
       </li>
     </ul>
 
-    <div class="hidden max-h-64 overflow-y-auto sm:block">
+    <!-- max-h-96: cabem ~8 erros sem rolagem (com max-h-64 a 6ª linha ficava cortada) -->
+    <div class="hidden max-h-96 overflow-y-auto sm:block">
       <table class="w-full text-xs">
         <thead class="sticky top-0 bg-red-50 text-red-700">
           <tr>
