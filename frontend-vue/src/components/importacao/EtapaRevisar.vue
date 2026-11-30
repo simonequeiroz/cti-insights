@@ -27,7 +27,7 @@ const correcoesOcultas = computed(() => correcoes.value.lista.length - MAX_CORRE
 
 const rotuloContinuar = computed(() => {
   if (!totalComErro.value || !upload.podeConfirmar) {
-    return 'Continuar'
+    return 'Continuar para confirmar'
   }
 
   return totalComErro.value === 1
@@ -40,7 +40,8 @@ const descartadosSegmento = computed(() => upload.totalClientes - analise.value.
 const indicadores = computed(() => [
   { rotulo: 'Linhas lidas', valor: formatarNumero(analise.value.linhasLidas), classe: 'bg-gray-50 text-cti-grafite' },
   // Quem tem segmento não reconhecido é descartado no processamento: não conta
-  { rotulo: 'Prontas para importar', valor: formatarNumero(analise.value.entramNaCarteira), classe: 'bg-green-50 text-green-700',
+  // Sem verde de propósito: nesta etapa nada foi salvo, e verde lia como "já importado"
+  { rotulo: 'Podem ser importadas', valor: formatarNumero(analise.value.entramNaCarteira), classe: 'bg-gray-50 text-cti-grafite',
     nota: descartadosSegmento.value ? `+${formatarNumero(descartadosSegmento.value)} ${descartadosSegmento.value === 1 ? 'descartado' : 'descartados'} (segmento)` : '' },
   { rotulo: 'Corrigidas automaticamente', valor: formatarNumero(correcoes.value.clientesCorrigidos), classe: 'bg-blue-50 text-cti-azul' },
   { rotulo: 'Com erro', valor: formatarNumero(totalComErro.value), classe: totalComErro.value ? 'bg-red-50 text-red-600' : 'bg-gray-50 text-gray-500' }
@@ -70,6 +71,19 @@ const trocarArquivo = () => {
         {{ analise.nomeArquivo }} · {{ formatarTamanho(analise.tamanho) }}
       </p>
     </header>
+
+    <!-- Quem para aqui acha que já importou: deixa claro que falta confirmar -->
+    <p
+      v-if="upload.podeConfirmar"
+      class="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-cti-grafite"
+    >
+      <span aria-hidden="true" class="font-bold text-cti-azul">i</span>
+      <span>
+        <span class="font-semibold">Ainda não importado.</span>
+        Confira os dados e clique em <span class="font-semibold">{{ rotuloContinuar }}</span>.
+        A carteira só muda depois da confirmação, na próxima etapa.
+      </span>
+    </p>
 
     <!-- Mesma planilha (mesmo conteúdo) já importada antes -->
     <div
@@ -225,7 +239,7 @@ const trocarArquivo = () => {
         class="rounded-md bg-cti-azul px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:enabled:bg-cti-azul-escuro disabled:cursor-not-allowed disabled:opacity-50"
         @click="emit('continuar')"
       >
-        {{ rotuloContinuar }}
+        {{ rotuloContinuar }} <span aria-hidden="true">→</span>
       </button>
     </footer>
   </section>

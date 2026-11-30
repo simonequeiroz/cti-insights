@@ -5,7 +5,8 @@
 Thyphanny Katherine Silva Franca, Miguel Herculano Viana e Ryan Vinicius da Silva
 **Entrega:** 03/12/2026 · **Repositório:** https://github.com/simonequeiroz/cti-insights
 
-<!-- ATUALIZAR antes de 03/12: link do sistema publicado (Vercel) e gráficos novos. -->
+**Sistema publicado:** https://cti-insights-gamma.vercel.app (no plano gratuito,
+o primeiro acesso depois de 15 minutos sem uso leva cerca de 1 minuto).
 
 ## 1. Problema
 
@@ -93,7 +94,7 @@ testar com a carteira verdadeira da CTI.
 | **Frameworks Front-end** | Vue 3, Tailwind e Chart.js. Telas de upload (validação no navegador, revisão e confirmação), dashboard com KPIs, 4 gráficos, insights e upsell, tela de clientes com busca, filtros, ordenação, selo de upsell, exportação CSV, inclusão, edição e exclusão. Layout responsivo testado em 1366 px e 390 px. Chamadas à API com axios e mensagens de erro amigáveis. |
 | **Desenvolvimento Back-end** | Spring Boot 4 e Java 21. API REST (`/api/uploads`, `/api/clientes` com CRUD, `/api/dashboard`, `/api/usuarios`), login por sessão com CSRF (mais seguro que o token no `localStorage`; ver [decisões do back-end](DECISOES-BACKEND.md#login-sessão-com-cookie-em-vez-de-token-jwt)), três papéis, bloqueio de acesso e troca de papel que valem na hora, senha temporária com troca obrigatória, revalidação das linhas e chamada ao Python. |
 | **Ciência de Dados** | pandas e SciPy. Padronização, média, mediana, desvio padrão, quartis e coeficiente de variação por segmento e nível, curva ABC, upsell e insights em texto. Teste estatístico: correlação de Pearson e Spearman entre faturamento e número de serviços, com valor-p. |
-| **Computação em Nuvem** | Banco PostgreSQL no Neon (plano gratuito), conexão com SSL e credenciais em variáveis de ambiente. <!-- ATUALIZAR: Vercel (front) e Render (Spring e Python). --> |
+| **Computação em Nuvem** | Banco PostgreSQL no Neon (plano gratuito), conexão com SSL e credenciais em variáveis de ambiente. Front publicado na Vercel; Spring (em contêiner Docker) e Python publicados no Render. A Vercel repassa o `/api` para o Spring, o que mantém o login por cookie de sessão no mesmo domínio. Passo a passo e problemas resolvidos em [DEPLOY.md](DEPLOY.md). |
 | **Automação Industrial** | Comparação entre HTTP/REST e Modbus, planilha como coleta de dados e dashboard como monitoramento, em [AUTOMACAO-INDUSTRIAL.md](AUTOMACAO-INDUSTRIAL.md). Resumo na seção 5. |
 | **Relações Humanas e Cidadania** | Divisão de tarefas com prazos e responsáveis num [Kanban público](https://github.com/users/simonequeiroz/projects/1) (papéis e sprints em [DIVISAO-DE-TAREFAS.md](DIVISAO-DE-TAREFAS.md)), trabalho em branches com Pull Request e registro de confidencialidade e LGPD em [CONFIDENCIALIDADE-E-LGPD.md](CONFIDENCIALIDADE-E-LGPD.md). |
 
