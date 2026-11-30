@@ -57,8 +57,8 @@ Também em 30/11:
 |---|---|---|
 | 1 | **Limpar o histórico** da tela Importar: 10 tentativas "Com erro" (29 e 30/11). | Script pronto: `testes/ferramentas/limpar_erros_historico.py`. Precisa do `analytics-python/.env` (senha do banco). **Rode primeiro sem `--apagar`, mostre a lista à Simone e só apague com o "pode apagar" dela.** As ~9 importações repetidas com sucesso de 30/11 (15:16 a 15:46) ficam: estão ligadas a clientes e insights. |
 | 2 | **Pré-apresentação (01/12):** abrir o site e `https://cti-insights-python.onrender.com/saude` alguns minutos antes (o Render gratuito dorme após 15 min). | — |
-| 3 | **Atualizar as evidências** em `evidencias/entrega-final/` (prints de 26/11 mostram o boxplot antigo e os insights antigos). | `testes/navegador/evidencias.mjs` refaz os prints; use o servidor da seção 4 na porta 5173. Atualize o `evidencias/entrega-final/README.md` (linhas 20 e 36). |
-| 4 | **Revisar `docs/RELATORIO-FINAL.md` e `README.md`** com o que mudou em 30/11: qui-quadrado (teste estatístico aplicado), 4 tipos de gráfico (linha, dispersão, histograma, boxplot), contratações em linha, insights com hierarquia e recomendação, correção da importação. A linha 94 do relatório fala em "4 gráficos": conferir. | — |
+| 3 | **Atualizar as evidências** em `evidencias/entrega-final/` (prints de 26/11 mostram o boxplot, que virou cards, e os insights antigos). | `testes/navegador/evidencias.mjs` refaz os prints; use o servidor da seção 4 na porta 5173. Atualize o `evidencias/entrega-final/README.md` (linhas 20 e 36). |
+| 4 | **Revisar `docs/RELATORIO-FINAL.md` e `README.md`** com o que mudou em 30/11: qui-quadrado (teste estatístico aplicado), gráficos de linha, dispersão e histograma (boxplot trocado por cards), contratações em linha, insights com hierarquia e recomendação, correção da importação. A linha 94 do relatório fala em "4 gráficos": conferir. | — |
 | 5 | **Teste `importacao.mjs`**: 1 falha antiga ("alterações manuais identificadas"); espera linhas de inclusão/edição/exclusão no histórico, apagadas em 27/11. Ajustar o teste para não depender delas. | Não é defeito do sistema. |
 | 6 | **Contas dos integrantes:** cada um cria a conta em "Criar conta" e a Simone aprova (para mostrar aprovação e papéis ao vivo). Falta o usuário do GitHub do Ryan no Kanban. | — |
 | 7 | **Vídeo pitch** (até 09/12). | Todos |
@@ -114,14 +114,16 @@ Também em 30/11:
 
 ## 5. Respostas prontas para a pré-apresentação
 
-- **"Por que o boxplot é da carteira inteira, e não por segmento?"** A ementa
-  sugere "faturamento por segmento", mas são 32 clientes: cada segmento tem
-  de 3 a 8, e caixas separadas teriam pouco valor estatístico. Por isso, uma
-  caixa só, e o filtro de segmento no topo recalcula a caixa (com menos de 5
-  clientes, ela some e ficam só os pontos).
+- **"Onde estão os resultados do boxplot?"** A professora orientou a não usar
+  o gráfico de boxplot. Os mesmos números (menor e maior faturamento, cliente
+  típico/mediana, metade do meio entre o 1º e o 3º quartil e os clientes fora
+  do padrão) aparecem em 5 cards, no "Resumo do faturamento dos clientes", e
+  o histograma mostra a distribuição. O filtro de segmento no topo recalcula
+  os cards; com menos de 5 clientes, o card "Fora do padrão" não aponta
+  ninguém (poucos dados).
 - **"Os gráficos são gerados em Python?"** O Python calcula os números
   (quartis, mediana, correlação, qui-quadrado) e o Chart.js desenha. Os
-  quartis do gráfico batem com os do Python (conferido em
+  quartis dos cards batem com os do Python (conferido em
   `testes/navegador/estatistica.mjs`).
 - **"Qual teste estatístico vocês aplicaram?"** Qui-quadrado segmento × nível:
   p = 0,069, então não dá para afirmar que o nível depende do segmento, e a
@@ -139,10 +141,10 @@ Também em 30/11:
 
 ## 6. Decisões da Simone (não mudar sem perguntar)
 
-- **Boxplot:** só **uma caixa da carteira inteira com os pontos dos clientes**,
-  acompanhando os filtros; sem "Q1", "Q3" ou "IQR" na tela; pontos cinza e só
-  os fora do padrão em laranja; 3 ou 4 marcas no eixo. Nada de boxplot por
-  segmento.
+- **Boxplot:** **nenhum gráfico de boxplot** (orientação da professora,
+  30/11). Os resultados ficam em **5 cards** ("Resumo do faturamento dos
+  clientes"), acompanhando os filtros; sem "Q1", "Q3" ou "IQR" na tela; o card
+  "Fora do padrão" em laranja quando há clientes fora do padrão.
 - **Contratações:** gráfico de **linha**, com os zeros dos meses sem
   contratação (ela viu o zigue-zague com o filtro Nível C e quis manter).
 - **Frases estatísticas:** nunca mais conclusivas que os dados (p ≥ 0,05 não
