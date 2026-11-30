@@ -30,7 +30,7 @@ def _p(p) -> str:                                                               
     return "p < 0,001" if p < 0.001 else f"p = {_virg(f'{p:.3f}')}"                 # p muito pequeno vira "< 0,001"
 
 
-def gerar_insights(resumo, por_segmento, por_nivel, por_consultor, por_servico, por_mes, correlacao) -> list[str]:  # gerar_insights: monta frases em português com os achados
+def gerar_insights(resumo, por_segmento, por_nivel, por_consultor, por_servico, por_mes, correlacao, qui_quadrado=None) -> list[str]:  # gerar_insights: monta frases em português com os achados
     ins: list[str] = []                                                             # lista de frases
     segs = _empatados(por_segmento, "clientes")                                     # segmento(s) com mais clientes (pode haver empate)
     top = segs[0]                                                                   # o primeiro deles (os números são iguais em caso de empate)
@@ -80,4 +80,7 @@ def gerar_insights(resumo, por_segmento, por_nivel, por_consultor, por_servico, 
     if correlacao["pearson"] is not None:                                           # se a correlação foi calculada
         p = f"; {_p(correlacao['p'])}" if correlacao["p"] is not None else ""      # valor-p, quando existe
         ins.append(correlacao["interpretacao"].rstrip(".") + f" (r de Pearson = {_virg(correlacao['pearson'])}{p}).")  # frase da correlação
+
+    if qui_quadrado and qui_quadrado["interpretacao"]:                              # se o qui-quadrado foi calculado
+        ins.append(qui_quadrado["interpretacao"])                                   # frase do teste segmento × nível (já com o aviso de amostra pequena)
     return ins                                                                      # devolve as frases

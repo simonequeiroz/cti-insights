@@ -1,4 +1,4 @@
-"""Análise: calcula as estatísticas do dashboard: média, mediana, moda, desvio padrão, quartis e correlação.
+"""Análise: calcula as estatísticas do dashboard: média, mediana, moda, desvio padrão, quartis, correlação e qui-quadrado.
 
 Devolve as estatísticas em camelCase, 100% serializáveis em JSON
 (NaN e infinito viram null)."""
@@ -8,7 +8,7 @@ import math                                                                     
 from datetime import datetime, timezone                                             # datetime e timezone: data e hora em UTC
 
 import pandas as pd                                                                 # pandas: tabelas de dados
-from scipy import stats as sp                                                       # scipy.stats: testes estatísticos (correlação)
+from scipy import stats as sp                                                       # scipy.stats: testes estatísticos (correlação e qui-quadrado)
 
 from insights import gerar_insights                                                 # gerar_insights: monta as frases (insights.py)
 from limpeza import ResultadoTransformacao                                          # o resultado da limpeza (limpeza.py)
@@ -111,6 +111,36 @@ def _correlacao(df: pd.DataFrame) -> dict:                                      
     return base                                                                     # devolve o resultado
 
 
+def _qui_quadrado(df: pd.DataFrame) -> dict:                                        # _qui_quadrado: o nível A/B/C depende do segmento?
+    """Teste qui-quadrado de independência entre segmento e nível do cliente."""
+    base = {"quiQuadrado": None, "p": None, "grausLiberdade": None, "n": int(len(df)),  # resultado padrão (sem valores)
+            "vCramer": None, "celulasPoucoEsperadas": None, "confiavel": None,
+            "tabela": [], "interpretacao": None}
+    tabela = pd.crosstab(df["segmento"], df["nivel_cliente"])                       # tabela de contingência: clientes por segmento × nível
+    if tabela.shape[0] < 2 or tabela.shape[1] < 2:                                  # precisa de 2+ segmentos e 2+ níveis
+        return base                                                                 # devolve o padrão
+    chi2, p, gl, esperadas = sp.chi2_contingency(tabela)                            # qui-quadrado, p-valor, graus de liberdade e frequências esperadas
+    v = math.sqrt(chi2 / (tabela.values.sum() * (min(tabela.shape) - 1)))           # V de Cramér: força da associação, de 0 a 1
+    poucas = float((esperadas < 5).mean())                                          # fração das células com frequência esperada menor que 5
+    confiavel = poucas <= 0.2 and esperadas.min() >= 1                              # regra de Cochran: até 20% abaixo de 5 e nenhuma abaixo de 1
+    estat = f"qui-quadrado = {str(num(chi2, 2)).replace('.', ',')}; " + ("p < 0,001" if p < 0.001 else f"p = {str(num(p, 3)).replace('.', ',')}")  # números para a frase (vírgula decimal)
+    if p < 0.05:                                                                    # p < 0,05: a associação existe
+        forca = "forte" if v >= 0.5 else "moderada" if v >= 0.3 else "fraca"        # força pelo V de Cramér
+        frase = (f"Há associação {forca} entre o segmento e o nível do cliente ({estat}): "  # afirma a associação
+                 "a proporção de clientes A, B e C muda conforme o segmento.")      # (continuação)
+    else:                                                                           # p ≥ 0,05: pode ser só acaso
+        frase = (f"Sem associação clara entre o segmento e o nível do cliente ({estat}): "  # não afirma associação
+                 "nestes dados, o segmento não indica se o cliente é A, B ou C.")   # (continuação)
+    if not confiavel:                                                               # amostra pequena para o teste
+        frase += " Com poucos clientes em cada combinação de segmento e nível, o resultado é só indicativo."  # aviso honesto
+    base.update({"quiQuadrado": num(chi2, 3), "p": num(p, 6), "grausLiberdade": int(gl),  # guarda os números
+                 "vCramer": num(v, 3), "celulasPoucoEsperadas": num(100 * poucas, 1), "confiavel": bool(confiavel),
+                 "tabela": [{"segmento": str(seg), **{str(niv): int(q) for niv, q in linha.items()}}  # clientes por segmento e nível
+                            for seg, linha in tabela.iterrows()],
+                 "interpretacao": frase})                                           # e a frase explicando
+    return base                                                                     # devolve o resultado
+
+
 # ---------------------------------------------------------------------- função principal
 def calcular(res: ResultadoTransformacao, linhas_recebidas: int, *, permitir_vazio: bool = False) -> dict:           # calcular: função principal; recebe a limpeza e devolve o JSON
     df = res.tratado                                                                # tabela dos clientes tratados
@@ -126,6 +156,7 @@ def calcular(res: ResultadoTransformacao, linhas_recebidas: int, *, permitir_vaz
     por_servico = _por_servico(df)                                                  # por serviço
     por_mes = _por_mes(df)                                                          # por mês
     correlacao = _correlacao(df)                                                    # correlação
+    qui_quadrado = _qui_quadrado(df) if not df.empty else None                      # qui-quadrado: segmento × nível
 
     resumo = {                                                                      # resumo geral (cartões do dashboard)
         "totalClientes": r["clientes"], "faturamentoTotal": r["total"], "media": r["media"], "mediana": r["mediana"],  # total de clientes, faturamento, média e mediana
@@ -147,6 +178,7 @@ def calcular(res: ResultadoTransformacao, linhas_recebidas: int, *, permitir_vaz
         "porServico": por_servico,                                                  # serviços
         "porMes": por_mes,                                                          # contratações por mês
         "correlacao": correlacao,                                                   # correlação
+        "quiQuadrado": qui_quadrado,                                                # qui-quadrado (segmento × nível)
         "upsell": analisar_upsell(df),                                              # oportunidades de upsell e segmento com potencial
         "topClientes": [{"codigo": x.codigo_cliente, "nome": x.nome_cliente, "segmento": x.segmento,  # 5 maiores clientes
                          "nivel": x.nivel_cliente, "faturamento": num(x.faturamento_anual)} for x in top.itertuples()],  # (continuação)
@@ -160,5 +192,5 @@ def calcular(res: ResultadoTransformacao, linhas_recebidas: int, *, permitir_vaz
             "segmentosOriginais": res.segmentos_originais,                          # segmentos que foram corrigidos
             "avisos": res.avisos,                                                   # avisos
         },                                                                          # fim da qualidade
-        "insights": gerar_insights(resumo, por_segmento, por_nivel, por_consultor, por_servico, por_mes, correlacao) if not df.empty else [],  # frases de insights
+        "insights": gerar_insights(resumo, por_segmento, por_nivel, por_consultor, por_servico, por_mes, correlacao, qui_quadrado) if not df.empty else [],  # frases de insights
     }                                                                               # fim do dicionário

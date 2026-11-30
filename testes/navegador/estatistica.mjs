@@ -1,7 +1,8 @@
-// Gráficos de estatística do Dashboard: dispersão, histograma e boxplot.
-// Confere se aparecem, se a frase da correlação respeita o p-valor, se os
-// números do boxplot batem com o Q1/Q3 do Python e se tudo acompanha o
-// filtro. Não grava no banco.
+// Gráficos de estatística do Dashboard: dispersão, histograma e boxplot por
+// segmento. Confere se aparecem, se a frase da correlação respeita o
+// p-valor, se a mediana de cada segmento no boxplot bate com a do Python,
+// se o gráfico de contratações (linha) e o A/B/C são desenhados e se tudo
+// acompanha o filtro. Não grava no banco.
 import { chromium } from 'playwright-core'
 import { CHROME, ENV_JAVA, RAIZ } from './config.mjs'
 import { readFileSync } from 'node:fs'
@@ -44,14 +45,25 @@ if (c?.pearson !== undefined && c?.pearson !== null) {
   confere('mostra o mesmo r do Python', txtDisp.includes(String(c.pearson.toLocaleString('pt-BR', { maximumFractionDigits: 2 }))))
 }
 
+// Boxplot por segmento (segmento × faturamento_anual), desenhado pelo Chart.js
 const txtBox = (await box.innerText()).replace(/\s+/g, ' ')
-if (est?.resumo) {
-  confere('boxplot: Q1 igual ao do Python', txtBox.includes(curta(est.resumo.q1)), curta(est.resumo.q1))
-  confere('boxplot: mediana igual à do Python', txtBox.includes(curta(est.resumo.mediana)), curta(est.resumo.mediana))
-  confere('boxplot: Q3 igual ao do Python', txtBox.includes(curta(est.resumo.q3)), curta(est.resumo.q3))
+confere('boxplot desenhado pelo Chart.js (canvas)', await box.locator('canvas').count() === 1)
+const linhasBox = box.locator('tbody tr')
+const segs = est?.porSegmento ?? []
+confere('boxplot: uma caixa (linha da tabela) por segmento', await linhasBox.count() === segs.length, `${await linhasBox.count()} de ${segs.length}`)
+for (const s of segs) {
+  const linha = (await linhasBox.filter({ hasText: s.segmento }).first().innerText()).replace(/\s+/g, ' ')
+  confere(`boxplot ${s.segmento}: clientes e mediana iguais aos do Python`, linha.includes(String(s.clientes)) && linha.includes(curta(s.mediana)), `${s.clientes} · ${curta(s.mediana)}`)
 }
-const pontosFora = await box.locator('circle').count()
-confere('boxplot: frase conta os clientes fora do padrão', pontosFora === 0 ? /Nenhum cliente fora/.test(txtBox) : txtBox.includes(pontosFora === 1 ? '1 cliente fora' : `${pontosFora} clientes fora`), `${pontosFora} ponto(s)`)
+const linhasComFora = await linhasBox.evaluateAll(trs => trs.map(tr => tr.lastElementChild.innerText.trim()).filter(t => t !== '—'))
+const nomesFora = linhasComFora.flatMap(t => t.split(', '))
+confere('boxplot: frase conta os clientes fora do padrão', nomesFora.length === 0 ? /Nenhum cliente fora/.test(txtBox) : txtBox.includes(nomesFora.length === 1 ? '1 cliente fora' : `${nomesFora.length} clientes fora`), `${nomesFora.length}: ${nomesFora.join(', ')}`)
+
+// Contratações por mês: gráfico de linha e A/B/C (barras + linha) desenhados
+const contratacoes = p.locator('section').filter({ has: p.getByRole('heading', { name: 'Evolução das contratações' }) })
+const nivel = p.locator('section').filter({ has: p.getByRole('heading', { name: 'Distribuição por nível A/B/C' }) })
+confere('evolução das contratações desenhada (canvas)', await contratacoes.locator('canvas').count() === 1)
+confere('distribuição A/B/C desenhada (canvas)', await nivel.locator('canvas').count() === 1)
 const total = resposta?.estatisticas?.resumo?.totalClientes
 const txtHist = (await hist.innerText()).replace(/\s+/g, ' ')
 confere('histograma: frase usa o total de clientes', !total || txtHist.includes(`de ${total} clientes`) || /empatam/.test(txtHist), txtHist.match(/A maioria[^.]+\.|As faixas[^.]+\./)?.[0])

@@ -10,7 +10,7 @@ await p.goto(B+'/login'); await p.locator('input[type=email]').fill(env.ADMIN_EM
 await p.locator('button[type=submit]').click(); await p.waitForURL('**/dashboard'); await p.waitForTimeout(2500)
 const main = async () => (await p.locator('main').innerText()).replace(/\s+/g,' ')
 const m = await main()
-confere('mostra a origem dos dados', /Base: dados\.xlsx · 26\/11\/2026 às \d\d:\d\d por Simone Queiroz/.test(m), m.match(/Base:[^·]+·[^·]+?Queiroz/)?.[0])
+confere('mostra a origem dos dados', /Base: dados\.xlsx · \d\d\/\d\d\/\d{4} às \d\d:\d\d por Simone Queiroz/.test(m), m.match(/Base:[^·]+·[^·]+?Queiroz/)?.[0])
 const segs = await p.locator('select').first().locator('option').allInnerTexts()
 confere('segmentos em ordem alfabética', JSON.stringify(segs.slice(1)) === JSON.stringify([...segs.slice(1)].sort((a,b)=>a.localeCompare(b,'pt-BR'))), segs.slice(1).join(', '))
 confere('sem filtro, sem aviso nos insights', !/carteira inteira/.test(m))
