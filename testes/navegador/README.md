@@ -33,6 +33,7 @@ Os prints vão para `saida/`, que não vai para o Git.
 | `login.mjs` | Carregando, sessão expirada, redirect seguro, endereço inexistente | Não (login simulado) |
 | `menu-lateral.mjs` | Menu fixo ao rolar, hover, tablet, hambúrguer do celular | Não |
 | `importacao.mjs` | Histórico, segmentos aceitos, prévia, aviso de tempo, tela final | Não (confirmação simulada) |
+| `importacao-resposta-perdida.mjs` | Confirmação que recebe 504 (Vercel/Render cortam a espera): a tela consulta o histórico e mostra o resultado real | Não (envio simulado) |
 | `clientes.mjs` | Busca, filtros, ordenação, resumo, upsell, CSV, celular | Não |
 | `dashboard.mjs` | Origem dos dados, filtros, aviso nos insights, Top 10, PDF | Não |
 | `estatistica.mjs` | Dispersão e histograma (sem boxplot): frase da correlação pelo p-valor, contratações (linha) e A/B/C desenhados, filtro, celular | Não |
