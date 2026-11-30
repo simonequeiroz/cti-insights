@@ -145,6 +145,10 @@ Também em 30/11:
   30/11). Os resultados ficam em **5 cards** ("Resumo do faturamento dos
   clientes"), acompanhando os filtros; sem "Q1", "Q3" ou "IQR" na tela; o card
   "Fora do padrão" em laranja quando há clientes fora do padrão.
+- **Insights:** card principal (Curva ABC) com a recomendação ao lado;
+  "Carteira e equipe" e "Análises estatísticas" em **grades de cards**. Nos
+  estatísticos, número + conclusão curta, e a frase completa do Python em
+  "Ver explicação" (30/11).
 - **Contratações:** gráfico de **linha**, com os zeros dos meses sem
   contratação (ela viu o zigue-zague com o filtro Nível C e quis manter).
 - **Frases estatísticas:** nunca mais conclusivas que os dados (p ≥ 0,05 não

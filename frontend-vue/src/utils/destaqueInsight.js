@@ -43,6 +43,22 @@ const recomendarMediana = texto => (/maior que a mediana/i.test(texto)
   ? 'Usar a mediana, e não a média, como referência do cliente típico em metas e comparações.'
   : '')
 
+// Conclusão curta das análises estatísticas, para o card. A frase completa
+// do Python fica em "Ver explicação". Nunca mais conclusiva que a frase:
+// p ≥ 0,05 vira "sem ... significativa", e não "não existe".
+const AVISO_CAUTELA = /cautela/i
+const resumirQuiQuadrado = t => {
+  const forca = primeiro(t, /H[aá] associa[cç][aã]o (forte|moderada|fraca)/i)
+  return forca ? `Associação ${forca} entre segmento e nível` : 'Sem associação significativa ao nível de 5%'
+}
+const resumirCorrelacao = t => {
+  const achado = t.match(/Correla[cç][aã]o (forte|moderada|fraca) (positiva|negativa)/i)
+  return achado ? `Relação ${achado[1]} e ${achado[2]} entre serviços e faturamento` : 'Sem correlação significativa ao nível de 5%'
+}
+const resumirMediana = t => (/maior que a mediana/i.test(t)
+  ? 'Média puxada para cima por poucos clientes grandes'
+  : /pr[oó]ximas/i.test(t) ? 'Média e mediana próximas: carteira equilibrada' : '')
+
 // Grupo de cada insight na tela: "principal" (o achado mais importante, em
 // destaque), "comercial" (carteira, equipe e serviços) ou "estatistico"
 // (análises estatísticas, numa seção separada).
@@ -57,13 +73,13 @@ const REGRAS = [
       if (!achado) return null
       return achado[1] === '<' ? `< ${achado[2]}` : achado[2]
     },
-    unidade: 'p-valor (qui-quadrado)' },
+    unidade: 'p-valor (qui-quadrado)', resumo: resumirQuiQuadrado },
   { teste: /correla[cç][aã]o|rela[cç][aã]o (clara|forte|moderada|fraca)/i, tema: 'Correlação', icone: 'correlacao', grupo: 'estatistico',
-    numero: t => primeiro(t, /Pearson\s*=\s*(-?\d+(?:,\d+)?)/), unidade: 'r de Pearson' },
+    numero: t => primeiro(t, /Pearson\s*=\s*(-?\d+(?:,\d+)?)/), unidade: 'r de Pearson', resumo: resumirCorrelacao },
   { teste: /n[ií]vel A/i, tema: 'Curva ABC', icone: 'abc', grupo: 'principal', numero: percentual, unidade: 'do faturamento',
     recomendacao: recomendarCurvaAbc },
   { teste: /m[eé]dia.*mediana/i, tema: 'Média × mediana', icone: 'media', grupo: 'estatistico', numero: reais, unidade: 'é a média',
-    recomendacao: recomendarMediana },
+    recomendacao: recomendarMediana, resumo: resumirMediana },
   { teste: /consultor|sob gest[aã]o/i, tema: 'Consultor', icone: 'consultor', grupo: 'comercial', numero: reais, unidade: 'sob gestão' },
   { teste: /servi[cç]o mais contratado/i, tema: 'Serviço', icone: 'servico', grupo: 'comercial', numero: percentual, unidade: 'dos clientes' },
   { teste: /contrata[cç][oõ]es/i, tema: 'Contratações', icone: 'contratacoes', grupo: 'comercial',
@@ -82,6 +98,9 @@ export function destacarInsight({ titulo, descricao }) {
     numero,
     unidade: numero ? regra.unidade : '',
     recomendacao: regra?.recomendacao?.(descricao) || '',
+    // Conclusão curta (só nas análises estatísticas); vazia = mostra a frase toda
+    resumo: regra?.resumo?.(descricao) || '',
+    cautela: AVISO_CAUTELA.test(descricao),
     descricao
   }
 }
