@@ -10,12 +10,14 @@ import { contar, formatarDataHora } from '../utils/datas'
 import { dentroDoPeriodo, periodoInvertido } from '../utils/periodo'
 import { analisarUpsell } from '../utils/upsell'
 import { exportarClientesCsv } from '../utils/exportarCsv'
-import { correlacaoPearson, faixasHistograma, pontosDispersao, resumoBoxplot } from '../utils/estatistica'
+import { correlacaoPearson, faixasHistograma, pontosDispersao, resumoBoxplotPorSegmento } from '../utils/estatistica'
 import GraficoDispersao from '../components/graficos/GraficoDispersao.vue'
 import GraficoHistograma from '../components/graficos/GraficoHistograma.vue'
 import GraficoBoxplot from '../components/graficos/GraficoBoxplot.vue'
 import {
   Chart,
+  BarController,
+  LineController,
   LineElement,
   PointElement,
   BarElement,
@@ -26,9 +28,14 @@ import {
   Legend
 } from 'chart.js'
 
-import { Bar, Doughnut } from 'vue-chartjs'
+import { Bar, Doughnut, Line } from 'vue-chartjs'
 
+// Os controladores de barra e de linha precisam estar registrados aqui: o
+// gráfico A/B/C mistura os dois (barras + linha da curva ABC). Sem o
+// LineController, o build publicado deixava esse gráfico em branco.
 Chart.register(
+  BarController,
+  LineController,
   LineElement,
   PointElement,
   BarElement,
@@ -139,8 +146,9 @@ const correlacaoTela = computed(() => {
 const faixasHistogramaTela = computed(() =>
   graficosPython.value?.histograma ?? faixasHistograma(clientesFiltrados.value))
 
+// Boxplot por segmento (segmento × faturamento_anual)
 const boxplotTela = computed(() =>
-  graficosPython.value?.boxplot ?? resumoBoxplot(clientesFiltrados.value))
+  graficosPython.value?.boxplotPorSegmento ?? resumoBoxplotPorSegmento(clientesFiltrados.value))
 
 // "Top 10 clientes por faturamento" (a lista completa fica na tela Clientes)
 const top10Clientes = computed(() => [...clientesFiltrados.value]
@@ -216,13 +224,25 @@ const evolucaoContratacoes = computed(() => {
       (contagemPorPeriodo[periodo] || 0) + 1
   })
 
-  return Object.keys(contagemPorPeriodo)
-    .sort()
-    .map(periodo => ({
-      periodo,
-      label: formatarPeriodo(periodo),
-      contratos: contagemPorPeriodo[periodo]
-    }))
+  // Meses contínuos, do primeiro ao último, com zero nos meses sem
+  // contratação (igual ao _por_mes do Python). Sem isso, a linha ligaria
+  // dois meses distantes como se fossem seguidos.
+  const chaves = Object.keys(contagemPorPeriodo).sort()
+  if (!chaves.length) return []
+  const meses = []
+  let [ano, mes] = chaves[0].split('-').map(Number)
+  const [anoFim, mesFim] = chaves[chaves.length - 1].split('-').map(Number)
+  while (ano < anoFim || (ano === anoFim && mes <= mesFim)) {
+    meses.push(`${ano}-${String(mes).padStart(2, '0')}`)
+    mes++
+    if (mes > 12) { mes = 1; ano++ }
+  }
+
+  return meses.map(periodo => ({
+    periodo,
+    label: formatarPeriodo(periodo),
+    contratos: contagemPorPeriodo[periodo] || 0
+  }))
 })
 
 const graficoLinhaData = computed(() => {
@@ -235,19 +255,31 @@ const graficoLinhaData = computed(() => {
 
         data: evolucaoContratacoes.value.map(item => item.contratos),
 
+        borderColor: '#FF8F00',
+
         backgroundColor: '#FF8F00',
 
-        borderRadius: 4,
+        borderWidth: 2,
 
-        maxBarThickness: 28
+        pointRadius: 3,
+
+        pointHoverRadius: 5,
+
+        fill: false
       }
     ]
   }
 })
 
-// Barras, e não linha: são contagens inteiras por mês (0, 1, 2...), e uma
-// curva suavizada sugeriria valores intermediários que não existem
+// Linha (data_contratacao × quantidade), como pede a planilha "Ciência de
+// Dados" da disciplina. Segmentos retos (tension 0) e um ponto por mês:
+// são contagens inteiras, e uma curva suavizada sugeriria valores
+// intermediários que não existem.
 const graficoLinhaOptions = {
+  elements: {
+    line: { tension: 0 }
+  },
+
   responsive: true,
 
   maintainAspectRatio: false,
@@ -1032,7 +1064,7 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
         </section>
 
 
-        <!-- GRÁFICO DE BARRAS: EVOLUÇÃO DAS CONTRATAÇÕES -->
+        <!-- GRÁFICO DE LINHA: EVOLUÇÃO DAS CONTRATAÇÕES -->
 
         <section class="rounded-lg border border-gray-200 bg-white p-6">
 
@@ -1046,7 +1078,7 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
 
           <div class="mt-5 h-80 @xl:@max-3xl:h-56">
 
-            <Bar
+            <Line
               v-if="evolucaoContratacoes.length"
               :data="graficoLinhaData"
               :options="graficoLinhaOptions"
@@ -1176,7 +1208,7 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
           <GraficoHistograma :faixas="faixasHistogramaTela" />
         </div>
 
-        <GraficoBoxplot :resumo="boxplotTela" />
+        <GraficoBoxplot :segmentos="boxplotTela" />
 
       </section>
 

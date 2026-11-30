@@ -1,5 +1,5 @@
 // Cálculos dos gráficos de estatística do Dashboard: dispersão, histograma e
-// boxplot do faturamento.
+// boxplot do faturamento (por segmento).
 //
 // Sem filtro, o Dashboard usa os números que o Python grava
 // (estatisticas.graficos). Com filtro (segmento, nível ou período), ou
@@ -60,6 +60,22 @@ export function resumoBoxplot(clientes) {
     bigodeSuperior: dentro[dentro.length - 1],
     outliers: lista.filter(item => item.faturamento < limiteInferior || item.faturamento > limiteSuperior)
   }
+}
+
+// Boxplot por segmento (segmento × faturamento_anual, como pede a planilha
+// "Ciência de Dados" da disciplina): um resumo de 5 números para cada
+// segmento, com os outliers calculados dentro do próprio segmento.
+// Segmentos em ordem alfabética, como nos filtros.
+export function resumoBoxplotPorSegmento(clientes) {
+  const grupos = new Map()
+  clientes.forEach(cliente => {
+    const segmento = cliente.segmento || 'Sem segmento'
+    if (!grupos.has(segmento)) grupos.set(segmento, [])
+    grupos.get(segmento).push(cliente)
+  })
+  return [...grupos.keys()]
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+    .map(segmento => ({ segmento, clientes: grupos.get(segmento).length, ...resumoBoxplot(grupos.get(segmento)) }))
 }
 
 // Arredonda o tamanho da faixa para um número "redondo" (1, 2, 2,5 ou 5 ×

@@ -42,7 +42,9 @@ amostras/           JSON de exemplo para testar sem backend e sem banco
 
 ## Gráficos de estatística (bloco `graficos`)
 O Dashboard mostra três gráficos do faturamento: **dispersão**, **histograma**
-e **boxplot**. Enquanto o `analise.py` não envia o bloco `graficos`, o front
+e **boxplot por segmento** (segmento × faturamento_anual, como pede a planilha
+"Ciência de Dados" da disciplina; desenhado com Chart.js e o plugin
+`@sgratzl/chartjs-chart-boxplot`). Enquanto o `analise.py` não envia o bloco `graficos`, o front
 calcula com a lista de clientes ([`utils/estatistica.js`](../frontend-vue/src/utils/estatistica.js)),
 com o mesmo método do pandas e do scipy (conferido: diferença menor que 10⁻¹²).
 Com filtro ligado, o front sempre calcula, como no resto da tela.
@@ -54,16 +56,24 @@ Para o Python passar a enviar esses números, acrescente ao JSON de
 "graficos": {
   "dispersao": [{ "nome": "Hospital Vida", "servicos": 3, "faturamento": 6900000.0 }],
   "histograma": [{ "de": 0, "ate": 2000000, "clientes": 20 }],
-  "boxplot": {
-    "minimo": 390000.0, "q1": 862500.0, "mediana": 1500000.0, "q3": 3150000.0, "maximo": 7200000.0,
-    "limiteInferior": -2568750.0, "limiteSuperior": 6581250.0,
-    "bigodeInferior": 390000.0, "bigodeSuperior": 5400000.0,
-    "outliers": [{ "nome": "Hospital Vida", "faturamento": 6900000.0 }]
-  }
+  "boxplotPorSegmento": [
+    {
+      "segmento": "Comércio", "clientes": 8,
+      "minimo": 450000.0, "q1": 595000.0, "mediana": 695000.0, "q3": 832500.0, "maximo": 3400000.0,
+      "limiteInferior": 238750.0, "limiteSuperior": 1188750.0,
+      "bigodeInferior": 450000.0, "bigodeSuperior": 990000.0,
+      "outliers": [{ "nome": "Supermercado União", "faturamento": 3400000.0 }]
+    }
+  ]
 }
 ```
 
+(Os números acima mostram só o formato; não são os da carteira atual.)
+
 Regras, iguais às do front:
+- **Boxplot:** uma entrada por segmento, em ordem alfabética
+  (`df.groupby("segmento")`). Quartis e outliers calculados **dentro de cada
+  segmento**.
 - **Quartis:** `Series.quantile()` (método linear, o padrão do pandas).
 - **Outliers:** abaixo de `Q1 − 1,5 × IQR` ou acima de `Q3 + 1,5 × IQR`. Os
   bigodes vão até o último cliente dentro desses limites.
