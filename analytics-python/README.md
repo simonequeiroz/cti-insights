@@ -83,6 +83,32 @@ Regras, iguais às do front:
 - **Correlação:** o gráfico usa o bloco `correlacao`, que já existe. Se
   `p ≥ 0,05`, a tela escreve "Sem relação clara".
 
+## Qui-quadrado (bloco `quiQuadrado`)
+Testa se o **nível do cliente (A/B/C) depende do segmento**, como pede a
+planilha "Ciência de Dados" da disciplina. Usa `scipy.stats.chi2_contingency`
+na tabela de contingência `pd.crosstab(segmento, nivel_cliente)`.
+
+```json
+"quiQuadrado": {
+  "quiQuadrado": 17.275, "p": 0.068502, "grausLiberdade": 10, "n": 32,
+  "vCramer": 0.52, "celulasPoucoEsperadas": 100.0, "confiavel": false,
+  "tabela": [{ "segmento": "Comércio", "A": 1, "B": 3, "C": 4 }],
+  "interpretacao": "Sem associação clara entre o segmento e o nível do cliente (...)"
+}
+```
+
+Como a frase é escrita (vai para os insights):
+- **p < 0,05:** "Há associação (fraca, moderada ou forte)". A força vem do
+  **V de Cramér**: forte ≥ 0,5; moderada ≥ 0,3.
+- **p ≥ 0,05:** "Sem associação clara".
+- **Regra de Cochran:** se mais de 20% das células têm frequência esperada
+  menor que 5 (ou alguma menor que 1), a frase avisa que o resultado é **só
+  indicativo**. Com a carteira de 32 clientes e 18 combinações de segmento e
+  nível, é o que acontece.
+
+A frase só aparece no Dashboard depois que a planilha é importada de novo,
+porque as estatísticas são calculadas e gravadas na importação.
+
 ## Deploy
 Comando: `uvicorn api:app --host 0.0.0.0 --port $PORT` (rode dentro da pasta `analytics-python`).
 Variáveis: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSLMODE=require`, `ETL_API_KEY`.
