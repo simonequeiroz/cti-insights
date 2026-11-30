@@ -5,10 +5,49 @@
 // (estatisticas.graficos). Com filtro (segmento, nível ou período), ou
 // enquanto o Python não manda esse bloco, calcula aqui com a lista de
 // clientes que já está na tela. Os dois lados seguem o mesmo método, para
-// os números baterem (correlação de Pearson com p-valor bicaudal, como o
-// scipy.stats.pearsonr). Quartis e mediana ficam só no Python (analise.py).
+// os números baterem:
+// - quartis pelo método linear, o padrão do pandas (Series.quantile);
+// - fora do padrão pela regra de 1,5 × a distância entre o 1º e o 3º quartil;
+// - correlação de Pearson com p-valor bicaudal (como o scipy.stats.pearsonr).
 
 const numero = valor => Number(valor) || 0
+
+// Quantil pelo método linear: posição (n - 1) × p na lista ordenada; entre
+// dois valores, interpola. Ex.: 1º quartil de [10, 20, 30, 40] = 17,5.
+export function quantil(ordenados, p) {
+  if (!ordenados.length) return null
+  const posicao = (ordenados.length - 1) * p
+  const abaixo = Math.floor(posicao)
+  const acima = Math.ceil(posicao)
+  return ordenados[abaixo] + (ordenados[acima] - ordenados[abaixo]) * (posicao - abaixo)
+}
+
+// Distribuição do faturamento (caixa + um ponto por cliente). Devolve a
+// metade do meio (q1 a q3), a mediana, até onde vão as linhas laterais
+// (último cliente dentro dos limites) e quem está fora do padrão.
+export function resumoDistribuicao(clientes) {
+  const lista = clientes
+    .map(cliente => ({ nome: cliente.nome_cliente, faturamento: numero(cliente.faturamento) }))
+    .sort((a, b) => a.faturamento - b.faturamento)
+  if (!lista.length) return null
+
+  const valores = lista.map(item => item.faturamento)
+  const q1 = quantil(valores, 0.25)
+  const q3 = quantil(valores, 0.75)
+  const limiteInferior = q1 - 1.5 * (q3 - q1)
+  const limiteSuperior = q3 + 1.5 * (q3 - q1)
+  const dentro = valores.filter(valor => valor >= limiteInferior && valor <= limiteSuperior)
+  const fora = item => item.faturamento < limiteInferior || item.faturamento > limiteSuperior
+
+  return {
+    q1,
+    mediana: quantil(valores, 0.5),
+    q3,
+    linhaInferior: dentro[0],
+    linhaSuperior: dentro[dentro.length - 1],
+    clientes: lista.map(item => ({ ...item, fora: fora(item) }))
+  }
+}
 
 // Pontos da dispersão: um por cliente (nº de serviços × faturamento)
 export function pontosDispersao(clientes) {

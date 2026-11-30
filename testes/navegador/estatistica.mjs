@@ -1,7 +1,9 @@
-// Gráficos de estatística do Dashboard: dispersão e histograma (sem
-// boxplot). Confere se aparecem, se a frase da correlação respeita o
-// p-valor, se o gráfico de contratações (linha) e o A/B/C são desenhados e
-// se tudo acompanha o filtro. Não grava no banco.
+// Gráficos de estatística do Dashboard: dispersão, histograma e faturamento
+// de cada cliente (caixa + pontos). Confere se aparecem, se a frase da
+// correlação respeita o p-valor, se a metade do meio e o cliente típico
+// batem com os quartis do Python, se não há jargão (Q1, Q3, IQR), se a caixa
+// some com menos de 5 clientes, se contratações (linha) e A/B/C são
+// desenhados e se tudo acompanha o filtro. Não grava no banco.
 import { chromium } from 'playwright-core'
 import { CHROME, ENV_JAVA, RAIZ } from './config.mjs'
 import { readFileSync } from 'node:fs'
@@ -31,8 +33,20 @@ const secao = p.locator('section[aria-labelledby="titulo-estatistica"]')
 confere('seção "Estatística da carteira" existe', await secao.count() === 1)
 const disp = secao.locator('article').filter({ hasText: 'dispersão' })
 const hist = secao.locator('article').filter({ hasText: 'histograma' })
-confere('2 gráficos (dispersão e histograma), sem boxplot', await disp.count() === 1 && await hist.count() === 1 && await p.getByText(/boxplot/i).count() === 0)
-confere('dispersão e histograma desenhados (canvas)', await disp.locator('canvas').count() === 1 && await hist.locator('canvas').count() === 1)
+const dist = secao.locator('article').filter({ hasText: 'Faturamento de cada cliente' })
+confere('3 gráficos (dispersão, histograma e faturamento de cada cliente)', await disp.count() === 1 && await hist.count() === 1 && await dist.count() === 1)
+confere('os 3 desenhados (canvas)', await disp.locator('canvas').count() === 1 && await hist.locator('canvas').count() === 1 && await dist.locator('canvas').count() === 1)
+
+// Faturamento de cada cliente: números iguais aos do Python, sem jargão
+const curta = v => v >= 1e6 ? `R$ ${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : `R$ ${Math.round(v / 1e3)} mil`
+const txtDist = (await dist.innerText()).replace(/\s+/g, ' ')
+if (est?.resumo) {
+  const { q1, q3, mediana } = est.resumo
+  confere('metade do meio e cliente típico iguais aos do Python', txtDist.includes(`entre ${curta(q1)} e ${curta(q3)}`) && txtDist.includes(`fatura ${curta(mediana)}`),
+    `${curta(q1)} a ${curta(q3)}, típico ${curta(mediana)}`)
+}
+confere('sem jargão na tela (Q1, Q3, IQR, boxplot)', !/\bQ1\b|\bQ3\b|IQR|boxplot/i.test(txtDist))
+confere('frase lista quem está fora do padrão', /fora do padrão/.test(txtDist), txtDist.match(/\d+ clientes? fora do padrão[^.]*\.|Nenhum cliente fora do padrão\./)?.[0])
 
 const txtDisp = (await disp.innerText()).replace(/\s+/g, ' ')
 const c = est?.correlacao
@@ -57,6 +71,8 @@ await secao.screenshot({ path: `${out}/e1-estatistica.png` })
 await p.locator('select').first().selectOption('Saúde'); await p.waitForTimeout(800)
 const txtFiltro = (await disp.innerText()).replace(/\s+/g, ' ')
 confere('com filtro, dispersão mostra só a seleção (4 clientes de Saúde)', /· 4 clientes/.test(txtFiltro), txtFiltro.match(/· \d+ clientes/)?.[0])
+const txtDistFiltro = (await dist.innerText()).replace(/\s+/g, ' ')
+confere('com menos de 5 clientes, a caixa some e ficam só os pontos', /Com menos de 5 clientes na seleção, a caixa não aparece/.test(txtDistFiltro))
 await secao.screenshot({ path: `${out}/e2-estatistica-filtro.png` })
 await p.locator('select').first().selectOption({ index: 0 }); await p.waitForTimeout(500)
 
