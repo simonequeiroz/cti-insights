@@ -93,14 +93,15 @@ Anote o endereço exato que o Render mostrar no topo da página do serviço.
 
 O primeiro deploy leva de 5 a 8 minutos.
 
-**Teste:** `https://cti-insights-api.onrender.com/api/health` → `{"status":"ok"}`.
+**Teste:** `https://cti-insights-api-e2e2.onrender.com/api/health` → `{"status":"ok"}`.
 
 ## 3. Conferir o `vercel.json`
 
 O arquivo `frontend-vue/vercel.json` repassa `/api` para
-`https://cti-insights-api.onrender.com`. Se o Render deu outro endereço ao
-Java (acontece quando o nome já existe), troque no arquivo, faça commit e
-push **antes** do passo 4.
+`https://cti-insights-api-e2e2.onrender.com`, o endereço que o Render deu ao
+Java (ele acrescentou `-e2e2` porque o nome `cti-insights-api` já existia).
+Se o serviço for recriado com outro endereço, troque no arquivo, faça commit
+e push **antes** do passo 4.
 
 ## 4. Front na Vercel
 
