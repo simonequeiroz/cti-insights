@@ -31,10 +31,26 @@ const reais = texto => {
 // "74,0%" → "74%"; "40,6%" continua "40,6%"
 const percentual = texto => primeiro(texto, /(\d+(?:,\d+)?)%/)?.replace(/,0$/, '').concat('%') ?? null
 
+// "74,0%" → 74
+const percentualNumero = texto => Number(primeiro(texto, /(\d+(?:,\d+)?)%/)?.replace(',', '.'))
+
+// Recomendações: só onde a frase sustenta uma ação. Testes estatísticos não
+// ganham recomendação, porque não indicam causa nem o que fazer.
+const recomendarCurvaAbc = texto => (percentualNumero(texto) >= 50
+  ? 'Priorizar o relacionamento com os clientes nível A e acompanhar o risco de concentração: perder um deles pesa no faturamento.'
+  : '')
+const recomendarMediana = texto => (/maior que a mediana/i.test(texto)
+  ? 'Usar a mediana, e não a média, como referência do cliente típico em metas e comparações.'
+  : '')
+
+// Grupo de cada insight na tela: "principal" (o achado mais importante, em
+// destaque), "comercial" (carteira, equipe e serviços) ou "estatistico"
+// (análises estatísticas, numa seção separada).
+//
 // Regras na ordem: a primeira que reconhecer a frase vale. O qui-quadrado
 // vem primeiro porque a frase dele fala em "segmento" e em "A, B ou C".
 const REGRAS = [
-  { teste: /qui-quadrado/i, tema: 'Segmento × nível', icone: 'quiQuadrado',
+  { teste: /qui-quadrado/i, tema: 'Segmento × nível', icone: 'quiQuadrado', grupo: 'estatistico',
     // "p = 0,069" → "0,069"; "p < 0,001" → "< 0,001"
     numero: t => {
       const achado = t.match(/p\s*([=<])\s*(\d+(?:,\d+)?)/)
@@ -42,15 +58,17 @@ const REGRAS = [
       return achado[1] === '<' ? `< ${achado[2]}` : achado[2]
     },
     unidade: 'p-valor (qui-quadrado)' },
-  { teste: /correla[cç][aã]o|rela[cç][aã]o (clara|forte|moderada|fraca)/i, tema: 'Correlação', icone: 'correlacao',
+  { teste: /correla[cç][aã]o|rela[cç][aã]o (clara|forte|moderada|fraca)/i, tema: 'Correlação', icone: 'correlacao', grupo: 'estatistico',
     numero: t => primeiro(t, /Pearson\s*=\s*(-?\d+(?:,\d+)?)/), unidade: 'r de Pearson' },
-  { teste: /n[ií]vel A/i, tema: 'Curva ABC', icone: 'abc', numero: percentual, unidade: 'do faturamento' },
-  { teste: /m[eé]dia.*mediana/i, tema: 'Média × mediana', icone: 'media', numero: reais, unidade: 'é a média' },
-  { teste: /consultor|sob gest[aã]o/i, tema: 'Consultor', icone: 'consultor', numero: reais, unidade: 'sob gestão' },
-  { teste: /servi[cç]o mais contratado/i, tema: 'Serviço', icone: 'servico', numero: percentual, unidade: 'dos clientes' },
-  { teste: /contrata[cç][oõ]es/i, tema: 'Contratações', icone: 'contratacoes',
+  { teste: /n[ií]vel A/i, tema: 'Curva ABC', icone: 'abc', grupo: 'principal', numero: percentual, unidade: 'do faturamento',
+    recomendacao: recomendarCurvaAbc },
+  { teste: /m[eé]dia.*mediana/i, tema: 'Média × mediana', icone: 'media', grupo: 'estatistico', numero: reais, unidade: 'é a média',
+    recomendacao: recomendarMediana },
+  { teste: /consultor|sob gest[aã]o/i, tema: 'Consultor', icone: 'consultor', grupo: 'comercial', numero: reais, unidade: 'sob gestão' },
+  { teste: /servi[cç]o mais contratado/i, tema: 'Serviço', icone: 'servico', grupo: 'comercial', numero: percentual, unidade: 'dos clientes' },
+  { teste: /contrata[cç][oõ]es/i, tema: 'Contratações', icone: 'contratacoes', grupo: 'comercial',
     numero: t => primeiro(t, /(\d+) por m[eê]s/), unidade: 'por mês, no máximo' },
-  { teste: /segmento/i, tema: 'Segmento', icone: 'segmento',
+  { teste: /segmento/i, tema: 'Segmento', icone: 'segmento', grupo: 'comercial',
     numero: t => primeiro(t, /(\d+) clientes?/) ?? primeiro(t, /:\s*(\d+)\s*\(/), unidade: 'clientes' }
 ]
 
@@ -60,8 +78,10 @@ export function destacarInsight({ titulo, descricao }) {
   return {
     tema: titulo || regra?.tema || 'Insight',
     icone: regra?.icone || 'geral',
+    grupo: regra?.grupo || 'comercial',
     numero,
     unidade: numero ? regra.unidade : '',
+    recomendacao: regra?.recomendacao?.(descricao) || '',
     descricao
   }
 }

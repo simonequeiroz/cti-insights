@@ -24,6 +24,13 @@ import {
   validarClientes
 } from '../utils/etl'
 
+// Maior id do histórico no servidor (null se não der para consultar)
+const maiorIdDoHistorico = async () => {
+  const historico = await listarHistorico().catch(() => null)
+  if (!historico) return null
+  return historico.reduce((maior, envio) => Math.max(maior, Number(envio.id) || 0), 0)
+}
+
 // ---------------------------------------------------------------------------
 // REGRA DE NEGÓCIO (decidir em grupo)
 // true  → importa as linhas válidas e ignora as com erro (o consultor vê
@@ -235,7 +242,15 @@ export const useUploadStore = defineStore('upload', {
 
       try {
         if (!USAR_MOCK) {
-          const item = await enviarPlanilha(analise)
+          // Último registro antes do envio: se a resposta se perder no
+          // caminho, é por ele que a tela acha o registro desta importação
+          const ultimoIdAntes = await maiorIdDoHistorico()
+          let item
+          try {
+            item = await enviarPlanilha(analise)
+          } catch (erro) {
+            item = await this.recuperarResultado(erro, ultimoIdAntes, analise.nomeArquivo)
+          }
           this.historico = [item, ...this.historico.filter(envio => envio.id !== item.id)]
           this.descartarArquivo()
           await useClientesStore().carregar().catch(() => {})
@@ -292,6 +307,30 @@ export const useUploadStore = defineStore('upload', {
       } finally {
         this.carregando = false
       }
+    },
+
+    // A importação pode terminar no servidor mesmo quando a resposta não
+    // chega à tela: no plano gratuito, a Vercel e o Render cortam a espera
+    // (erro 5xx sem mensagem do Spring) enquanto o Spring e o Python seguem
+    // trabalhando. Nesses casos, a tela consulta o histórico por até 2 min:
+    // achou o registro desta importação "Importado", segue para a tela
+    // final; achou com erro, mostra o motivo do servidor. Erros com resposta
+    // clara do Spring (4xx, ex.: carteira em processamento) não esperam.
+    async recuperarResultado(erro, ultimoIdAntes, nomeArquivo) {
+      const semResposta = !erro.status || erro.status >= 500
+      if (!semResposta || ultimoIdAntes === null) throw erro
+
+      const limite = Date.now() + 120000
+      while (Date.now() < limite) {
+        await new Promise(resolve => setTimeout(resolve, 3000))
+        const historico = await listarHistorico().catch(() => null)
+        const registro = historico?.find(envio => envio.id > ultimoIdAntes &&
+          envio.tipoOperacao === 'UPLOAD' && envio.nomeArquivo === nomeArquivo)
+        if (!registro || registro.status === 'PROCESSANDO') continue
+        if (registro.status === 'NORMALIZADO') return registro
+        throw new Error(registro.mensagem || erro.message)
+      }
+      throw new Error(`${erro.message} Antes de enviar de novo, confira no Histórico da carteira, logo abaixo, se a importação foi registrada.`)
     },
 
     // Arquivo que nem chegou na revisão (ilegível ou vazio)
