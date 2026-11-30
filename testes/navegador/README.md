@@ -36,7 +36,7 @@ Os prints vão para `saida/`, que não vai para o Git.
 | `importacao-resposta-perdida.mjs` | Confirmação que recebe 504 (Vercel/Render cortam a espera): a tela consulta o histórico e mostra o resultado real | Não (envio simulado) |
 | `clientes.mjs` | Busca, filtros, ordenação, resumo, upsell, CSV, celular | Não |
 | `dashboard.mjs` | Origem dos dados, filtros, aviso nos insights, Top 10, PDF | Não |
-| `estatistica.mjs` | Dispersão e histograma (sem boxplot): frase da correlação pelo p-valor, contratações (linha) e A/B/C desenhados, filtro, celular | Não |
+| `estatistica.mjs` | Dispersão, histograma e resumo do faturamento em cards (sem boxplot; números iguais aos do Python): frase da correlação pelo p-valor, contratações (linha) e A/B/C desenhados, filtro, celular | Não |
 | `usuarios.mjs` | Gestão de acessos e troca de senha | **Troca a senha do admin e volta para a original** |
 | `cadastro.mjs` | Papéis, erros por campo, e-mail, tela final | Não (respostas simuladas) |
 | `edicao-cliente.mjs` | Incluir, editar e excluir cliente com recálculo | **Sim**: deixa 3 linhas "Alteração manual" no histórico |

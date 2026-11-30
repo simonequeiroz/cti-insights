@@ -1,5 +1,5 @@
-// Cálculos dos gráficos de estatística do Dashboard: dispersão e histograma
-// do faturamento.
+// Cálculos da estatística do Dashboard: dispersão, histograma e o resumo do
+// faturamento em cards.
 //
 // Sem filtro, o Dashboard usa os números que o Python grava
 // (estatisticas.graficos). Com filtro (segmento, nível ou período), ou
@@ -22,9 +22,9 @@ export function quantil(ordenados, p) {
   return ordenados[abaixo] + (ordenados[acima] - ordenados[abaixo]) * (posicao - abaixo)
 }
 
-// Distribuição do faturamento (caixa + um ponto por cliente). Devolve a
-// metade do meio (q1 a q3), a mediana, até onde vão as linhas laterais
-// (último cliente dentro dos limites) e quem está fora do padrão.
+// Resumo do faturamento (cards do Dashboard). Devolve o menor e o maior
+// faturamento, a metade do meio (q1 a q3), a mediana e quem está fora do
+// padrão.
 export function resumoDistribuicao(clientes) {
   const lista = clientes
     .map(cliente => ({ nome: cliente.nome_cliente, faturamento: numero(cliente.faturamento) }))
@@ -36,15 +36,14 @@ export function resumoDistribuicao(clientes) {
   const q3 = quantil(valores, 0.75)
   const limiteInferior = q1 - 1.5 * (q3 - q1)
   const limiteSuperior = q3 + 1.5 * (q3 - q1)
-  const dentro = valores.filter(valor => valor >= limiteInferior && valor <= limiteSuperior)
   const fora = item => item.faturamento < limiteInferior || item.faturamento > limiteSuperior
 
   return {
+    minimo: valores[0],
     q1,
     mediana: quantil(valores, 0.5),
     q3,
-    linhaInferior: dentro[0],
-    linhaSuperior: dentro[dentro.length - 1],
+    maximo: valores[valores.length - 1],
     clientes: lista.map(item => ({ ...item, fora: fora(item) }))
   }
 }

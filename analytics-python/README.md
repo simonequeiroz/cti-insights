@@ -42,8 +42,10 @@ amostras/           JSON de exemplo para testar sem backend e sem banco
 
 ## Gráficos de estatística (bloco `graficos`)
 O Dashboard mostra dois gráficos de estatística do faturamento: **dispersão**
-e **histograma**. Não há gráfico de boxplot: os quartis, a mediana, o mínimo e
-o máximo ficam só nos cálculos do Python (bloco `resumo` e `porSegmento`).
+e **histograma**. Não há gráfico de boxplot (orientação da professora): os
+quartis, a mediana, o mínimo, o máximo e os clientes fora do padrão aparecem
+em **cards** ("Resumo do faturamento dos clientes"), com os mesmos números do
+bloco `resumo` do Python.
 Enquanto o `analise.py` não envia o bloco `graficos`, o front
 calcula com a lista de clientes ([`utils/estatistica.js`](../frontend-vue/src/utils/estatistica.js)),
 com o mesmo método do pandas e do scipy (conferido: diferença menor que 10⁻¹²).
