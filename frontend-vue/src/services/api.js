@@ -353,7 +353,7 @@ export const trocarSenha = async (senhaAtual, novaSenha) => {
       throw erroComStatus('A senha atual não confere.', 400)
     }
     if (novaSenha === senhaAtual) {
-      throw erroComStatus('A senha nova deve ser diferente da atual.', 400)
+      throw erroComStatus('A nova senha deve ser diferente da atual.', 400)
     }
 
     const senha = await resumoSenha(novaSenha)
