@@ -63,7 +63,7 @@ A partir da aprovação, a pessoa já consegue entrar.
 
 1. Na tela de login, clique em **Esqueci minha senha** para ver a orientação.
 2. Peça ao administrador uma **senha temporária**.
-3. O administrador, em **Usuários**, clica em **Gerar senha temporária**. A
+3. O administrador, em **Usuários**, clica em **Redefinir senha (esqueceu a senha)**. A
    senha aparece **uma única vez**, para ele copiar e passar a você por um
    meio seguro (pessoalmente ou por mensagem direta).
 4. Entre com a senha temporária. O sistema **obriga** você a criar uma
@@ -111,7 +111,7 @@ Na tela **Usuários**, lista **Equipe com cadastro avaliado**:
 | **Salvar papel** | Aparece quando você muda o seletor de papel. Troca o papel da pessoa. Vale **na hora**, mesmo se ela estiver logada |
 | **Bloquear acesso** | A pessoa sai do sistema **na hora** e não consegue mais entrar. Dá para reativar depois |
 | **Dar acesso como…** | Para quem foi recusado ou bloqueado: devolve o acesso com o papel escolhido |
-| **Gerar senha temporária** | Para quem esqueceu a senha (seção 2.4) |
+| **Redefinir senha (esqueceu a senha)** | Só para quem esqueceu a senha (seção 2.4). Não é preciso para aprovar: quem é aprovado entra com a senha que criou no cadastro |
 
 O administrador **não consegue mudar o próprio papel nem se bloquear**.
 Assim, o sistema nunca fica sem administrador.

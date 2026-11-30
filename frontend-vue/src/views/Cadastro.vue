@@ -3,7 +3,7 @@ import { computed, nextTick, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
 import PainelInstitucional from '../components/PainelInstitucional.vue'
-import { PAPEIS, rotuloPapel, STATUS_CONTA } from '../utils/papeis'
+import { PAPEIS, STATUS_CONTA } from '../utils/papeis'
 
 const route = useRoute()
 const router = useRouter()
@@ -178,14 +178,16 @@ const criarConta = async () => {
           </h1>
 
           <p class="mt-3 text-sm leading-relaxed text-gray-600">
-            Sua conta de <strong>{{ rotuloPapel(contaPendente.papel) }}</strong>
-            ({{ contaPendente.email }}) está <strong>aguardando aprovação</strong>
-            de um administrador.
+            Seu cadastro está <strong>aguardando aprovação</strong>.
           </p>
 
           <p class="mt-3 text-sm leading-relaxed text-gray-600">
-            <strong>Avise o administrador da sua equipe</strong> para agilizar. O sistema não envia
-            e-mail: depois da aprovação, é só entrar com o seu e-mail e a sua senha.
+            Entre em contato com o <strong>administrador da sua equipe</strong> para liberar seu acesso.
+          </p>
+
+          <p class="mt-3 text-sm leading-relaxed text-gray-600">
+            Após a aprovação, você poderá entrar no CTI Insights com o e-mail e a senha que
+            cadastrou. Não enviaremos um e-mail de confirmação.
           </p>
 
           <RouterLink

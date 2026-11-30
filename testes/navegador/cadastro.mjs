@@ -44,7 +44,7 @@ confere('409: mensagem geral em 14 px', /já tem cadastro/.test(await alerta.inn
 resposta = { status: 201, body: { id: 9, nome: 'Ana Souza', email: 'ana.souza@cti.exemplo', papel: 'CONSULTOR', papelSolicitado: 'CONSULTOR', status: 'PENDENTE' } }
 await criar(); await p.waitForTimeout(500)
 const final = (await p.locator('[role=status]').innerText()).replace(/\s+/g, ' ')
-confere('tela final orienta a avisar o administrador', /Avise o administrador da sua equipe/.test(final) && /não envia e-mail/.test(final), final.slice(0, 160))
+confere('tela final orienta a falar com o administrador', /Entre em contato com o administrador da sua equipe/.test(final) && /Não enviaremos um e-mail de confirmação/.test(final), final.slice(0, 200))
 await p.screenshot({ path: `${out}/cad2-enviado.png`, fullPage: true })
 
 // primeira conta do sistema (entra direto): endereço de retorno seguro

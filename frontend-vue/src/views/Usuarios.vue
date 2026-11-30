@@ -10,7 +10,8 @@ import { PAPEIS, rotuloPapel, STATUS_CONTA } from '../utils/papeis'
 // Tela do Administrador (rota protegida por "gerenciarUsuarios"):
 // - aprova ou recusa os cadastros feitos em /cadastro;
 // - muda o papel, bloqueia ou reativa quem já tem acesso;
-// - gera uma senha temporária para quem esqueceu a sua.
+// - redefine a senha (gera uma temporária) só para quem esqueceu a sua;
+//   aprovar não mexe na senha: a pessoa entra com a que criou no cadastro.
 // O Spring confere a sessão a cada requisição: bloquear ou trocar o papel
 // vale na hora, mesmo para quem está logado.
 const auth = useAuthStore()
@@ -104,7 +105,11 @@ const reativar = usuario => salvar(usuario, STATUS_CONTA.APROVADO,
   `${usuario.nome} voltou a ter acesso, como ${rotuloPapel(papelEscolhido.value[usuario.id])}.`)
 
 const gerarSenha = async usuario => {
-  if (!window.confirm(`Gerar uma senha temporária para ${usuario.nome}? A senha atual dessa pessoa deixa de funcionar.`)) return
+  if (!window.confirm(`Redefinir a senha de ${usuario.nome}?
+
+Use só se a pessoa perdeu a senha. Para aprovar um cadastro, isso não é necessário: a pessoa entra com a senha que criou.
+
+Será gerada uma senha temporária, e a senha atual dessa pessoa deixa de funcionar.`)) return
   ocupado.value = usuario.id
   try {
     const senha = await gerarSenhaTemporaria(usuario.id)
@@ -173,8 +178,8 @@ const classeBotao = 'rounded-md border px-3 py-1.5 text-xs font-semibold transit
             Usuários
           </h1>
           <p class="mt-2 text-sm text-gray-500">
-            Aprove cadastros, defina o papel de cada pessoa, bloqueie quem não deve mais entrar e gere uma
-            senha temporária para quem esqueceu a sua.
+            Aprove cadastros, defina o papel de cada pessoa e bloqueie quem não deve mais entrar. Quem é
+            aprovado entra com a senha que criou no cadastro; a redefinição de senha é só para quem a esqueceu.
           </p>
         </header>
 
@@ -329,7 +334,7 @@ const classeBotao = 'rounded-md border px-3 py-1.5 text-xs font-semibold transit
                       :class="[classeBotao, 'border-gray-300 bg-white text-gray-700 hover:border-cti-azul hover:text-cti-azul']"
                       @click="gerarSenha(usuario)"
                     >
-                      Gerar senha temporária
+                      Redefinir senha (esqueceu a senha)
                     </button>
                     <button
                       type="button"
