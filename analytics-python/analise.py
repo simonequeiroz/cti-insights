@@ -102,8 +102,8 @@ def _correlacao(df: pd.DataFrame) -> dict:                                      
     rho, p_rho = sp.spearmanr(x, y)                                                 # correlação de Spearman
     forca = "forte" if abs(r) >= 0.7 else "moderada" if abs(r) >= 0.4 else "fraca"  # força: forte, moderada ou fraca
     if math.isfinite(p) and p >= 0.05:                                              # p ≥ 0,05: a relação pode ser só acaso
-        frase = ("Sem relação clara entre a quantidade de serviços e o faturamento: "  # não afirma correlação
-                 "nestes dados, ter mais serviços não indica faturamento maior ou menor.")  # (continuação) mesmo critério do Dashboard (estatistica.js)
+        frase = ("Não foi identificada correlação estatisticamente significativa entre a quantidade de serviços "  # não afirma correlação
+                 "e o faturamento ao nível de 5%. Isso não prova que a relação não exista.")  # (continuação) nem afirma que ela não existe; mesmo critério do Dashboard (estatistica.js)
     else:                                                                           # p < 0,05: a relação existe
         frase = f"Correlação {forca} {'positiva' if r > 0 else 'negativa'} entre a quantidade de serviços e o faturamento."  # força e sentido
     base.update({"pearson": num(r, 3), "p": num(p, 6), "spearman": num(rho, 3), "spearmanP": num(p_rho, 6),  # guarda os números
@@ -129,10 +129,10 @@ def _qui_quadrado(df: pd.DataFrame) -> dict:                                    
         frase = (f"Há associação {forca} entre o segmento e o nível do cliente ({estat}): "  # afirma a associação
                  "a proporção de clientes A, B e C muda conforme o segmento.")      # (continuação)
     else:                                                                           # p ≥ 0,05: pode ser só acaso
-        frase = (f"Sem associação clara entre o segmento e o nível do cliente ({estat}): "  # não afirma associação
-                 "nestes dados, o segmento não indica se o cliente é A, B ou C.")   # (continuação)
+        frase = ("Não foi identificada associação estatisticamente significativa entre o segmento e o nível "  # não afirma associação
+                 f"do cliente ao nível de 5% ({estat}). Isso não prova que a associação não exista.")  # (continuação) nem afirma que ela não existe
     if not confiavel:                                                               # amostra pequena para o teste
-        frase += " Com poucos clientes em cada combinação de segmento e nível, o resultado é só indicativo."  # aviso honesto
+        frase += " Com poucos clientes em cada combinação de segmento e nível, o resultado deve ser lido com cautela."  # aviso honesto
     base.update({"quiQuadrado": num(chi2, 3), "p": num(p, 6), "grausLiberdade": int(gl),  # guarda os números
                  "vCramer": num(v, 3), "celulasPoucoEsperadas": num(100 * poucas, 1), "confiavel": bool(confiavel),
                  "tabela": [{"segmento": str(seg), **{str(niv): int(q) for niv, q in linha.items()}}  # clientes por segmento e nível

@@ -37,8 +37,8 @@ confere('dispersão e histograma desenhados (canvas)', await disp.locator('canva
 const txtDisp = (await disp.innerText()).replace(/\s+/g, ' ')
 const c = est?.correlacao
 if (c?.pearson !== undefined && c?.pearson !== null) {
-  const esperado = c.p >= 0.05 ? /Sem relação clara/ : /Relação (fraca|moderada|forte)/
-  confere('frase da correlação respeita o p-valor do Python', esperado.test(txtDisp), `(r=${c.pearson}, p=${c.p}) → ${txtDisp.match(/(Sem relação clara|Relação [^:]+)/)?.[0]}`)
+  const esperado = c.p >= 0.05 ? /Sem relação estatisticamente significativa/ : /Relação (fraca|moderada|forte)/
+  confere('frase da correlação respeita o p-valor do Python', esperado.test(txtDisp), `(r=${c.pearson}, p=${c.p}) → ${txtDisp.match(/(Sem relação estatisticamente significativa|Relação [^:]+)/)?.[0]}`)
   confere('mostra o mesmo r do Python', txtDisp.includes(String(c.pearson.toLocaleString('pt-BR', { maximumFractionDigits: 2 }))))
 }
 
