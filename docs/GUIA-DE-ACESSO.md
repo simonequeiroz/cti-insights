@@ -48,7 +48,7 @@ A partir da aprovação, a pessoa já consegue entrar.
 ### 2.3 Entrar no sistema (login)
 
 1. Na página inicial, clique em **Entrar no Sistema**.
-2. Digite o e-mail e a senha do cadastro e clique em **Entrar no Sistema**.
+2. Digite o e-mail e a senha do cadastro e clique em **Entrar**.
 3. O sistema abre o **Dashboard**. Se você tinha tentado abrir outra tela
    antes do login, ele volta para essa tela.
 
@@ -61,7 +61,7 @@ A partir da aprovação, a pessoa já consegue entrar.
 
 ### 2.4 Esqueci minha senha
 
-1. Na tela de login, clique em **Esqueci minha senha** para ver a orientação.
+1. Na tela de login, clique em **Esqueceu sua senha?** para ver a orientação.
 2. Peça ao administrador uma **senha temporária**.
 3. O administrador, em **Usuários**, clica em **Redefinir senha (esqueceu a senha)**. A
    senha aparece **uma única vez**, para ele copiar e passar a você por um

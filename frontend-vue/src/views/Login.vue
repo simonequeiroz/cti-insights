@@ -11,7 +11,7 @@ const auth = useAuthStore()
 
 const email = ref('')
 const senha = ref('')
-// "Esqueci minha senha": o sistema não envia e-mail; a tela orienta a
+// "Esqueceu sua senha?": o sistema não envia e-mail; a tela orienta a
 // procurar o administrador.
 const mostrarAjudaSenha = ref(false)
 const mostrarSenha = ref(false)
@@ -130,11 +130,11 @@ const entrar = async () => {
       >
 
         <h1 class="font-['Space_Grotesk'] text-2xl font-bold tracking-tight text-cti-grafite">
-          Acesse sua conta
+          Bem-vindo ao CTI Insights
         </h1>
 
         <p class="mt-2 text-sm text-gray-500">
-          Use o e-mail e a senha do seu cadastro.
+          Acesse sua conta para continuar.
         </p>
 
         <p
@@ -142,7 +142,7 @@ const entrar = async () => {
           role="status"
           class="mt-5 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
         >
-          Sua sessão foi encerrada, por exemplo, após 30 minutos sem uso. Entre de novo para continuar de onde parou.
+          Por segurança, sua sessão foi encerrada após um período de inatividade. Entre novamente para continuar.
         </p>
 
         <form
@@ -251,7 +251,7 @@ const entrar = async () => {
               class="font-medium text-cti-azul hover:underline"
               @click="mostrarAjudaSenha = !mostrarAjudaSenha"
             >
-              Esqueci minha senha
+              Esqueceu sua senha?
             </button>
           </div>
 
@@ -292,7 +292,7 @@ const entrar = async () => {
               <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25" />
               <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
             </svg>
-            {{ entrando ? 'Entrando...' : 'Entrar no Sistema' }}
+            {{ entrando ? 'Entrando...' : 'Entrar' }}
           </button>
 
         </form>
@@ -314,7 +314,7 @@ const entrar = async () => {
         <!-- Leva o redirect junto: quem veio de uma tela protegida volta
              para ela depois de criar a conta -->
         <p class="mt-6 text-center text-sm text-gray-500">
-          Primeiro acesso?
+          Ainda não tem uma conta?
           <RouterLink
             :to="{ path: '/cadastro', query: route.query }"
             class="font-medium text-cti-azul hover:underline"

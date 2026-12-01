@@ -2,7 +2,8 @@
 
 Prints e resultados de testes do CTI Insights rodando de ponta a ponta:
 Vue 3, Spring Boot, Python (FastAPI e pandas) e PostgreSQL no Neon.
-Todos os prints foram tirados em 26/11/2026, no Chrome, com **dados
+Os prints foram tirados em 26/11/2026 e refeitos em 30/11/2026 (exceto o
+Kanban, 22 e 23), no Chrome, contra o sistema publicado, com **dados
 fictícios**: a carteira é a planilha de aula do professor (`dados.xlsx`, 32
 clientes). Desktop em 1366 px e celular em 390 px.
 
@@ -17,7 +18,7 @@ clientes). Desktop em 1366 px e celular em 390 px.
 | `05-login-servidor-fora-do-ar.png` | Mensagem amigável quando o servidor não responde |
 | `06-login-sessao-expirada.png` | Aviso de sessão encerrada por inatividade |
 | `07-cadastro.png` | Primeiro acesso: o cadastro aguarda a aprovação de um administrador |
-| `08-dashboard-desktop.png` | Dashboard: origem dos dados, KPIs, 4 gráficos (com a curva ABC), insights, upsell e Top 10 clientes |
+| `08-dashboard-desktop.png` | Dashboard: origem dos dados, KPIs, gráficos (segmento, contratações em linha, curva ABC e top 5 serviços), estatística da carteira, insights em cards, upsell e Top 10 clientes |
 | `09-dashboard-celular.png` | Dashboard no celular (cartões e gráficos em uma coluna) |
 | `10-menu-celular.png` | Menu hambúrguer aberto no celular, por cima da página |
 | `11-importar-enviar.png` | Importação, etapa 1: envio da planilha e histórico |
@@ -27,14 +28,14 @@ clientes). Desktop em 1366 px e celular em 390 px.
 | `15-editar-cliente.png` | Formulário de edição de cliente |
 | `16-novo-cliente-validacao.png` | Validação do formulário de novo cliente |
 | `17-usuarios.png` | Usuários (só administrador), com a conta real |
-| `18-usuarios-acoes.png` | Usuários com cadastros simulados: aprovar, recusar, mudar papel, gerar senha temporária, bloquear e reativar |
-| `19-senha-temporaria.png` | Senha temporária gerada, mostrada uma única vez |
-| `20-troca-obrigatoria.png` | Quem entra com senha temporária precisa criar uma senha nova |
+| `18-usuarios-acoes.png` | Usuários com cadastros simulados: aprovar, recusar, mudar papel, redefinir senha (só para quem esqueceu) e bloquear |
+| `19-senha-temporaria.png` | Senha temporária gerada (simulada), mostrada uma única vez |
+| `20-troca-obrigatoria.png` | "Defina sua nova senha": quem entra com senha temporária define uma senha pessoal antes de continuar |
 | `21-cadastro-validacao.png` | Cadastro no celular: erro embaixo de cada campo |
 | `22-kanban.png` | Kanban no GitHub Projects: Backlog, A Fazer, Em Andamento e Concluído |
 | `23-kanban-tabela.png` | Kanban em tabela: responsável, prazo, área e sprint de cada tarefa |
-| `24-estatistica-graficos.png` | Dashboard: dispersão (com r de Pearson e p-valor), histograma e boxplot do faturamento (print antigo: o boxplot foi trocado por cards em 30/11) |
-| `25-estatistica-celular.png` | Os mesmos gráficos no celular, sem rolagem lateral |
+| `24-estatistica-graficos.png` | Dashboard: dispersão (com r de Pearson e p-valor), histograma e resumo do faturamento em cards (menor, cliente típico, metade do meio, maior e fora do padrão) |
+| `25-estatistica-celular.png` | A mesma seção no celular, sem rolagem lateral |
 
 ## Testes ([`testes/`](testes/))
 
