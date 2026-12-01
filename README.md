@@ -55,10 +55,10 @@ entre as partes estão em [docs/FLUXO-DO-SISTEMA.md](docs/FLUXO-DO-SISTEMA.md).
 | Parte | Situação |
 |---|---|
 | Front-End (Vue 3) | Pronto e integrado à API real. Login, cadastro, importação em etapas, dashboard, relatórios e gestão de usuários. |
-| Back-End (Spring Boot) | Pronto. Autenticação por sessão com CSRF, papéis, upload, CRUD de clientes, dashboard e chamada ao ETL. |
-| Ciência de Dados (Python) | Pronto. Limpeza, estatísticas (média, mediana, desvio padrão, quartis, correlação), upsell e insights. |
+| Back-End (Spring Boot) | Pronto. Autenticação por sessão com CSRF, papéis, upload, CRUD de clientes, dashboard e chamada ao ETL. Código em pacotes por camada. |
+| Ciência de Dados (Python) | Pronto. Limpeza, estatísticas (média, mediana, desvio padrão, quartis, correlação e qui-quadrado), curva ABC, upsell e insights. |
 | Banco (PostgreSQL no Neon) | Pronto. Esquema aplicado no Neon e fluxo completo testado de ponta a ponta. |
-| Publicação na nuvem | Em andamento. |
+| Publicação na nuvem | Pronto. Front na Vercel, Java e Python no Render, banco no Neon. CI no GitHub Actions a cada Pull Request. |
 
 ## Tecnologias e versões principais
 
@@ -80,16 +80,18 @@ entre as partes estão em [docs/FLUXO-DO-SISTEMA.md](docs/FLUXO-DO-SISTEMA.md).
 | | FastAPI + Uvicorn | 0.115+ e 0.30+ |
 | | SQLAlchemy + psycopg | 2.0+ e 3.2+ |
 | Banco | PostgreSQL no Neon | 18 |
+| CI | GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) | — |
 
 ## Estrutura do repositório
 
 | Pasta | Conteúdo | Responsável |
 |---|---|---|
-| [`frontend-vue/`](frontend-vue/) | Aplicação Vue 3 | Thyphanny |
+| [`frontend-vue/`](frontend-vue/) | Aplicação Vue 3 | Thyphanny; Simone a partir de 30/11 |
 | [`backend-java/`](backend-java/) | API Spring Boot | Ricardo Jairi |
 | [`analytics-python/`](analytics-python/) | ETL e análises em Python | Miguel Herculano Viana |
 | [`database/`](database/) | Esquema do banco (`schema.sql`) | Ryan |
-| [`docs/`](docs/) | Fluxo do sistema | Simone |
+| [`docs/`](docs/) | Relatório final, fluxo do sistema, decisões técnicas e LGPD | Simone |
+| [`.github/workflows/`](.github/workflows/) | Integração contínua (testes a cada Pull Request) | Simone |
 | [`evidencias/`](evidencias/) | Prints e registros de execução | Simone |
 | [`testes/`](testes/) | Testes no navegador (Playwright) e ferramentas | Simone |
 | `01_Documentacao/`, `02_Modelagem_e_Diagramas/`, `03_Prototipos_UX_UI/` | Documentação da Sprint 1, diagrama de classes e protótipos do Figma | Simone |
@@ -203,10 +205,10 @@ da planilha".
 |---|---|---|
 | `/` | Home pública | Apresenta o sistema e leva ao Login |
 | `/login` e `/cadastro` | Login e Cadastro | Acesso e pedido de conta |
-| `/dashboard` | Dashboard | Origem dos dados, KPIs, gráficos por segmento, nível (curva ABC), mês e serviço, insights, upsell, Top 10 clientes, filtros e exportação CSV/PDF |
+| `/dashboard` | Dashboard | Origem dos dados, KPIs, 5 gráficos (segmento, contratações por mês, nível com curva ABC, dispersão e histograma), resumo do faturamento em cards, Top 5 serviços, insights em cards, upsell, Top 10 clientes, filtros e exportação CSV/PDF |
 | `/upload` | Importar | Envio em etapas (enviar, revisar, confirmar e concluir) e histórico de envios |
 | `/relatorios` | Clientes | Carteira com busca, filtros (segmento, nível, consultor, período), ordenação, selo de upsell, exportação CSV e inclusão, edição e exclusão de cliente |
-| `/usuarios` | Usuários | Só administrador: aprova ou recusa cadastros e define papéis |
+| `/usuarios` | Usuários | Só administrador: aprova ou recusa cadastros, define papéis (com a explicação de cada um), bloqueia e redefine senha |
 
 A interface é responsiva. No celular, o menu lateral vira um menu hambúrguer.
 
@@ -219,6 +221,7 @@ A interface é responsiva. No celular, o menu lateral vira um menu hambúrguer.
 | Hipótese H01 (100 registros com erros de grafia) | Com o ETL ligado: `cd analytics-python` e `python teste_h01.py` |
 | Front-End | `cd frontend-vue` e `npm run lint` e `npm run build` |
 | Fluxo completo | Login, importação de uma planilha, conferência no Dashboard e em Clientes, e logout |
+| CI (automático) | A cada Pull Request e push na `main`, o GitHub Actions roda os testes do Java, o lint e o build do Vue e a checagem do Python |
 
 Os prints e a saída dos testes estão em [`evidencias/entrega-final/`](evidencias/entrega-final/). Os da Sprint 2 estão em [`evidencias/sprint-2/`](evidencias/sprint-2/).
 
@@ -263,7 +266,7 @@ Grupo **Data Pulse**, ADS Turma B (CSTADS126N2).
 | Thyphanny Katherine Silva Franca | Front-End (Vue 3 / Tailwind CSS) |
 | Miguel Herculano Viana | Ciência de Dados (Python/pandas) |
 | Ryan Vinicius da Silva | Banco de dados e nuvem (PostgreSQL/Neon) |
-| Simone Queiroz Batista | Gestão, SAGA e QA: repositório, integração, testes e documentação |
+| Simone Queiroz Batista | Gestão, SAGA e QA: repositório, integração, testes e documentação; a partir de 30/11, também front-end e publicação (deploy e CI) |
 
 Cada integrante trabalha em uma branch própria, e as mudanças entram na `main`
 por Pull Request. O histórico está em

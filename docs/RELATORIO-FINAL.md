@@ -91,10 +91,10 @@ testar com a carteira verdadeira da CTI.
 
 | Disciplina | Entrega |
 |---|---|
-| **Frameworks Front-end** | Vue 3, Tailwind e Chart.js. Telas de upload (validação no navegador, revisão e confirmação), dashboard com KPIs, 4 gráficos, insights e upsell, tela de clientes com busca, filtros, ordenação, selo de upsell, exportação CSV, inclusão, edição e exclusão. Layout responsivo testado em 1366 px e 390 px. Chamadas à API com axios e mensagens de erro amigáveis. |
-| **Desenvolvimento Back-end** | Spring Boot 4 e Java 21. API REST (`/api/uploads`, `/api/clientes` com CRUD, `/api/dashboard`, `/api/usuarios`), login por sessão com CSRF (mais seguro que o token no `localStorage`; ver [decisões do back-end](DECISOES-BACKEND.md#login-sessão-com-cookie-em-vez-de-token-jwt)), três papéis, bloqueio de acesso e troca de papel que valem na hora, senha temporária com troca obrigatória, revalidação das linhas e chamada ao Python. |
-| **Ciência de Dados** | pandas e SciPy. Padronização, média, mediana, desvio padrão, quartis e coeficiente de variação por segmento e nível, curva ABC, upsell e insights em texto. Teste estatístico: correlação de Pearson e Spearman entre faturamento e número de serviços, com valor-p. |
-| **Computação em Nuvem** | Banco PostgreSQL no Neon (plano gratuito), conexão com SSL e credenciais em variáveis de ambiente. Front publicado na Vercel; Spring (em contêiner Docker) e Python publicados no Render. A Vercel repassa o `/api` para o Spring, o que mantém o login por cookie de sessão no mesmo domínio. Passo a passo e problemas resolvidos em [DEPLOY.md](DEPLOY.md). |
+| **Frameworks Front-end** | Vue 3, Tailwind e Chart.js. Importação em etapas (validação no navegador, revisão, confirmação e aviso de espera com contador durante o envio). Dashboard com KPIs, 5 gráficos (rosca por segmento, linha das contratações por mês, barras por nível com a curva ABC, dispersão serviços × faturamento e histograma do faturamento), resumo do faturamento em 5 cards (menor, mediana, faixa do meio, maior e clientes fora do padrão), Top 5 serviços, insights em cards e upsell. Tela de clientes com busca, filtros, ordenação, selo de upsell, exportação CSV, inclusão, edição e exclusão. Tela de usuários com aprovação, papéis explicados, bloqueio e senha temporária, com confirmações no visual do sistema. Layout responsivo testado em 1366 px e 390 px. Chamadas à API com axios e mensagens de erro amigáveis. |
+| **Desenvolvimento Back-end** | Spring Boot 4 e Java 21. API REST (`/api/uploads`, `/api/clientes` com CRUD, `/api/dashboard`, `/api/usuarios`), login por sessão com CSRF (mais seguro que o token no `localStorage`; ver [decisões do back-end](DECISOES-BACKEND.md#login-sessão-com-cookie-em-vez-de-token-jwt)), três papéis, bloqueio de acesso e troca de papel que valem na hora, senha temporária com troca obrigatória, revalidação das linhas e chamada ao Python por HTTP (no lugar do `ProcessBuilder`, porque o Python roda em outro servidor; ver [decisões do back-end](DECISOES-BACKEND.md)). Código em pacotes por camada (`controller`, `service`, `repository`, `exception`, `config`, `model`), três exceções customizadas tratadas num `@RestControllerAdvice`, e modelo orientado a objetos com encapsulamento (campos privados e regra no construtor), herança (`Entidade`; `Telemetria` → `TelemetriaSucesso` e `TelemetriaErro`) e polimorfismo (`resumo()` com `@Override`). |
+| **Ciência de Dados** | pandas e SciPy. Padronização, média, mediana, desvio padrão, quartis e coeficiente de variação por segmento e nível, curva ABC, upsell e insights em texto. Testes estatísticos com valor-p: correlação de Pearson e Spearman entre faturamento e número de serviços (na carteira de 32 clientes, r = 0,785 e p < 0,001), e qui-quadrado de independência entre segmento e nível (p = 0,069: não dá para afirmar que o nível depende do segmento, e a amostra é pequena). As frases nunca são mais conclusivas que os dados: com p ≥ 0,05, dizem que não foi identificada relação significativa e que isso não prova que ela não exista. |
+| **Computação em Nuvem** | Banco PostgreSQL no Neon (plano gratuito), conexão com SSL e credenciais em variáveis de ambiente. Front publicado na Vercel; Spring (em contêiner Docker) e Python publicados no Render. A Vercel repassa o `/api` para o Spring, o que mantém o login por cookie de sessão no mesmo domínio. CI/CD: a cada Pull Request, o GitHub Actions compila e testa o Java, faz o lint e o build do Vue e confere o Python; depois do merge na `main`, a Vercel e o Render publicam sozinhos. Passo a passo e problemas resolvidos em [DEPLOY.md](DEPLOY.md). |
 | **Automação Industrial** | Comparação entre HTTP/REST e Modbus, planilha como coleta de dados e dashboard como monitoramento, em [AUTOMACAO-INDUSTRIAL.md](AUTOMACAO-INDUSTRIAL.md). Resumo na seção 5. |
 | **Relações Humanas e Cidadania** | Divisão de tarefas com prazos e responsáveis num [Kanban público](https://github.com/users/simonequeiroz/projects/1) (papéis e sprints em [DIVISAO-DE-TAREFAS.md](DIVISAO-DE-TAREFAS.md)), trabalho em branches com Pull Request e registro de confidencialidade e LGPD em [CONFIDENCIALIDADE-E-LGPD.md](CONFIDENCIALIDADE-E-LGPD.md). |
 
@@ -128,9 +128,14 @@ com a ponte que ligaria máquinas ao sistema, está em
 | H01: 100 registros com erros propositais (`analytics-python/teste_h01.py`) | 94 de 94 grafias previstas padronizadas |
 | Planilha de aula do professor (`dados.xlsx`, 36 linhas com erros intencionais) | 25 linhas corrigidas sozinhas, os 4 erros intencionais recusados com o motivo, 32 clientes importados |
 | Importação: histórico, prévia, aviso de tempo e tela final | 11 de 11 |
-| Back-end (`mvnw test`, com a suíte de integração no Neon) | 9 de 9 |
+| Back-end, testes de unidade (`mvnw test`; também roda no CI a cada PR) | 7 de 7 (01/12) |
+| Back-end, suíte de integração no Neon (4 testes, num schema temporário) | 4 de 4 na última execução com banco de teste |
+| CI no GitHub Actions: Java, Vue (lint e build) e Python | 3 de 3 jobs aprovados (01/12) |
 | Usuários: bloquear, mudar papel, senha temporária e troca obrigatória | 28 de 28 |
 | Front (`npm run lint` e `npm run build`) | Sem erros |
+| Dashboard no site publicado, só leitura (`dashboard.mjs`) | 10 de 10 (01/12) |
+| Menu lateral no computador, tablet e celular (`menu-lateral.mjs`) | 14 de 14 (01/12) |
+| Importação com a resposta perdida pela nuvem, simulada (`importacao-resposta-perdida.mjs`) | 5 de 5 (01/12) |
 
 Os prints e a saída dos testes estão em [`evidencias/entrega-final/`](../evidencias/entrega-final/).
 
@@ -179,7 +184,7 @@ Os prints e a saída dos testes estão em [`evidencias/entrega-final/`](../evide
 
 | Integrante | Área | Principais contribuições |
 |---|---|---|
-| Simone Queiroz Batista | Gestão, SAGA e QA | Organização do repositório e das sprints, revisão e integração dos Pull Requests, telas de importação e cadastro no Vue, testes de ponta a ponta, documentação e entrega final. |
+| Simone Queiroz Batista | Gestão, SAGA e QA; front-end e publicação a partir de 30/11 | Organização do repositório e das sprints, revisão e integração dos Pull Requests, telas de importação e cadastro no Vue, testes de ponta a ponta, documentação e entrega final. Na reta final, assumiu o front-end (ajustes de experiência nas telas) e a publicação (deploy e CI). |
 | Ricardo Justino Jairi Silvestre | Back-end | API Spring Boot, autenticação e papéis, CRUD de clientes, integração JDBC com o banco e chamada ao ETL em Python. |
 | Thyphanny Katherine Silva Franca | Front-end | Criação do projeto Vue, Home, dashboard e identidade visual. |
 | Miguel Herculano Viana | Ciência de Dados | ETL em pandas, planilha de correção, linhas rejeitadas e testes do tratamento. |
