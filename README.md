@@ -86,7 +86,7 @@ entre as partes estão em [docs/FLUXO-DO-SISTEMA.md](docs/FLUXO-DO-SISTEMA.md).
 
 | Pasta | Conteúdo | Responsável |
 |---|---|---|
-| [`frontend-vue/`](frontend-vue/) | Aplicação Vue 3 | Thyphanny; Simone a partir de 30/11 |
+| [`frontend-vue/`](frontend-vue/) | Aplicação Vue 3 | Thyphanny |
 | [`backend-java/`](backend-java/) | API Spring Boot | Ricardo Jairi |
 | [`analytics-python/`](analytics-python/) | ETL e análises em Python | Miguel Herculano Viana |
 | [`database/`](database/) | Esquema do banco (`schema.sql`) | Ryan |
@@ -266,7 +266,7 @@ Grupo **Data Pulse**, ADS Turma B (CSTADS126N2).
 | Thyphanny Katherine Silva Franca | Front-End (Vue 3 / Tailwind CSS) |
 | Miguel Herculano Viana | Ciência de Dados (Python/pandas) |
 | Ryan Vinicius da Silva | Banco de dados e nuvem (PostgreSQL/Neon) |
-| Simone Queiroz Batista | Gestão, SAGA e QA: repositório, integração, testes e documentação; a partir de 30/11, também front-end e publicação (deploy e CI) |
+| Simone Queiroz Batista | Scrum Master e líder do projeto; DevOps (publicação na nuvem e CI) e QA: repositório, integração, testes e documentação |
 
 Cada integrante trabalha em uma branch própria, e as mudanças entram na `main`
 por Pull Request. O histórico está em

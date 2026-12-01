@@ -184,7 +184,7 @@ Os prints e a saída dos testes estão em [`evidencias/entrega-final/`](../evide
 
 | Integrante | Área | Principais contribuições |
 |---|---|---|
-| Simone Queiroz Batista | Gestão, SAGA e QA; front-end e publicação a partir de 30/11 | Organização do repositório e das sprints, revisão e integração dos Pull Requests, telas de importação e cadastro no Vue, testes de ponta a ponta, documentação e entrega final. Na reta final, assumiu o front-end (ajustes de experiência nas telas) e a publicação (deploy e CI). |
+| Simone Queiroz Batista | Scrum Master e líder do projeto; DevOps e QA | Organização do repositório, das sprints e do Kanban, revisão e integração dos Pull Requests, publicação na nuvem (deploy) e integração contínua (CI), telas de importação e cadastro no Vue, ajustes de experiência nas telas na reta final, testes de ponta a ponta, documentação e entrega final. |
 | Ricardo Justino Jairi Silvestre | Back-end | API Spring Boot, autenticação e papéis, CRUD de clientes, integração JDBC com o banco e chamada ao ETL em Python. |
 | Thyphanny Katherine Silva Franca | Front-end | Criação do projeto Vue, Home, dashboard e identidade visual. |
 | Miguel Herculano Viana | Ciência de Dados | ETL em pandas, planilha de correção, linhas rejeitadas e testes do tratamento. |
