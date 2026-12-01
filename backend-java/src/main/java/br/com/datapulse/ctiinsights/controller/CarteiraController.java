@@ -1,4 +1,7 @@
-package br.com.datapulse.ctiinsights;
+package br.com.datapulse.ctiinsights.controller;
+
+import br.com.datapulse.ctiinsights.service.*;
+import br.com.datapulse.ctiinsights.config.*;
 
 import java.util.List;
 
@@ -9,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api")
-class CarteiraController {
+public class CarteiraController {
     private final CarteiraService carteira;
 
     CarteiraController(CarteiraService carteira) {

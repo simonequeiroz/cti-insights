@@ -1,4 +1,8 @@
-package br.com.datapulse.ctiinsights;
+package br.com.datapulse.ctiinsights.service;
+
+import br.com.datapulse.ctiinsights.repository.*;
+import br.com.datapulse.ctiinsights.exception.*;
+import br.com.datapulse.ctiinsights.model.*;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
@@ -10,31 +14,27 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Locale;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import static br.com.datapulse.ctiinsights.ErrosApi.Failure;
+import static br.com.datapulse.ctiinsights.exception.ErrosApi.Failure;
 
 @Service
-class UsuarioService {
-    enum Role { CONSULTOR, GESTOR, ADMINISTRADOR }
-    enum Status { PENDENTE, APROVADO, REJEITADO }
+public class UsuarioService {
+    public enum Role { CONSULTOR, GESTOR, ADMINISTRADOR }
+    public enum Status { PENDENTE, APROVADO, REJEITADO }
 
-    record Registration(String nome, String email, String senha, Role papel) {}
-    record Credentials(String email, String senha) {}
-    record Review(Status status, Role papel) {}
-    record Reviewer(String nome, String email) {}
-    record Account(long id, String nome, String email, Role papel, Role papelSolicitado,
+    public record Registration(String nome, String email, String senha, Role papel) {}
+    public record Credentials(String email, String senha) {}
+    public record Review(Status status, Role papel) {}
+    public record Reviewer(String nome, String email) {}
+    public record Account(long id, String nome, String email, Role papel, Role papelSolicitado,
                    Status status, Instant criadoEm, Instant avaliadoEm, Reviewer avaliadoPor,
                    boolean trocarSenha) {}
-    record TrocaSenha(String senhaAtual, String novaSenha) {}
+    public record TrocaSenha(String senhaAtual, String novaSenha) {}
 
     // Senha temporária: 12 caracteres sem os que se confundem (0/O, 1/l/I)
     private static final String ALFABETO_SENHA = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
@@ -56,7 +56,7 @@ class UsuarioService {
         this.dummyHash = encoder.encode(java.util.UUID.randomUUID().toString());
     }
 
-    Account cadastrar(Registration input) {
+    public Account cadastrar(Registration input) {
         String name = input.nome() == null ? "" : input.nome().strip();
         if (name.length() > 150 || name.split("\\s+").length < 2 || input.papel() == null) {
             throw new Failure(HttpStatus.BAD_REQUEST, "Informe nome, sobrenome e papel.");
@@ -93,7 +93,7 @@ class UsuarioService {
         return buscar(created.orElseThrow(() -> new Failure(HttpStatus.CONFLICT, "E-mail já cadastrado.")));
     }
 
-    Account autenticar(Credentials input) {
+    public Account autenticar(Credentials input) {
         String address = input.email() == null ? "" : input.email().strip().toLowerCase(Locale.ROOT);
         if (!fitsBcrypt(input.senha()) || address.length() > 254) {
             throw invalidCredentials();
@@ -112,16 +112,16 @@ class UsuarioService {
         return account;
     }
 
-    List<Account> listar() {
+    public List<Account> listar() {
         return jdbc.sql(SELECT + " ORDER BY u.id DESC").query(UsuarioService::map).list();
     }
 
-    Account buscar(long id) {
+    public Account buscar(long id) {
         return jdbc.sql(SELECT + " WHERE u.id = ?").param(id).query(UsuarioService::map).optional()
                 .orElseThrow(() -> new Failure(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
     }
 
-    Role papelAprovado(long id) {
+    public Role papelAprovado(long id) {
         return jdbc.sql("SELECT papel FROM usuario WHERE id = ? AND status = 'APROVADO'")
                 .param(id).query(String.class).optional().map(Role::valueOf).orElse(null);
     }
@@ -216,15 +216,5 @@ class UsuarioService {
 
     private static Failure invalidCredentials() {
         return new Failure(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos.");
-    }
-}
-
-@Configuration
-class AdminBootstrap {
-    @Bean
-    ApplicationRunner adminInitializer(UsuarioService accounts, @Value("${cti.admin.nome}") String name,
-                                       @Value("${cti.admin.email}") String email,
-                                       @Value("${cti.admin.senha}") String password) {
-        return args -> accounts.bootstrap(name, email, password);
     }
 }

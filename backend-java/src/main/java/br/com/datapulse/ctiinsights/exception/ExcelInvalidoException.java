@@ -1,4 +1,4 @@
-package br.com.datapulse.ctiinsights;
+package br.com.datapulse.ctiinsights.exception;
 
 import org.springframework.http.HttpStatus;
 

@@ -1,4 +1,8 @@
-package br.com.datapulse.ctiinsights;
+package br.com.datapulse.ctiinsights.service;
+
+import br.com.datapulse.ctiinsights.repository.*;
+import br.com.datapulse.ctiinsights.exception.*;
+import br.com.datapulse.ctiinsights.model.*;
 
 import java.time.Duration;
 import java.util.List;
@@ -11,9 +15,9 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 @Service
-class ClienteEtl {
-    record Request(long telemetriaId, int recebidas, List<ValidadorImportacao.Row> linhas) {}
-    record Result(boolean ok, long telemetriaId) {}
+public class ClienteEtl {
+    public record Request(long telemetriaId, int recebidas, List<ValidadorImportacao.Row> linhas) {}
+    public record Result(boolean ok, long telemetriaId) {}
 
     private final RestClient client;
 
@@ -26,7 +30,7 @@ class ClienteEtl {
         client = builder.baseUrl(url).requestFactory(factory).defaultHeader("X-ETL-Key", key).build();
     }
 
-    boolean processar(long id, int received, List<ValidadorImportacao.Row> rows) {
+    public boolean processar(long id, int received, List<ValidadorImportacao.Row> rows) {
         try {
             var result = client.post().uri("/etl").contentType(MediaType.APPLICATION_JSON)
                     .body(new Request(id, received, rows)).retrieve().body(Result.class);

@@ -1,4 +1,4 @@
-package br.com.datapulse.ctiinsights;
+package br.com.datapulse.ctiinsights.repository;
 
 import java.sql.Types;
 
@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
-class TelemetriaRepository {
+public class TelemetriaRepository {
     private final JdbcClient jdbc;
 
     TelemetriaRepository(JdbcClient jdbc) {

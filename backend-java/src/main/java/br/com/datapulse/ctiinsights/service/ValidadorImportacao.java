@@ -1,4 +1,8 @@
-package br.com.datapulse.ctiinsights;
+package br.com.datapulse.ctiinsights.service;
+
+import br.com.datapulse.ctiinsights.repository.*;
+import br.com.datapulse.ctiinsights.exception.*;
+import br.com.datapulse.ctiinsights.model.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -18,18 +22,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
-import static br.com.datapulse.ctiinsights.ErrosApi.Failure;
+import static br.com.datapulse.ctiinsights.exception.ErrosApi.Failure;
 
 @Component
-class ValidadorImportacao {
-    record Upload(String nomeArquivo, Integer linhasLidas, List<Input> linhas) {}
-    record Input(@NotBlank @Size(max = 50) String codigo_cliente,
+public class ValidadorImportacao {
+    public record Upload(String nomeArquivo, Integer linhasLidas, List<Input> linhas) {}
+    public record Input(@NotBlank @Size(max = 50) String codigo_cliente,
                  @NotBlank @Size(max = 200) String nome_cliente,
                  @NotBlank @Size(max = 150) String consultor,
                  @NotBlank @Size(max = 80) String segmento,
                  String nivel_cliente, JsonNode faturamento_anual, String data_contratacao,
                  String servicos_contratados, @Size(max = 100) String cidade, String uf) {}
-    record Row(String codigo_cliente, String nome_cliente, String consultor, String segmento,
+    public record Row(String codigo_cliente, String nome_cliente, String consultor, String segmento,
                String nivel_cliente, BigDecimal faturamento_anual, String data_contratacao,
                String servicos_contratados, String cidade, String uf) {}
 
@@ -37,11 +41,11 @@ class ValidadorImportacao {
     private static final DateTimeFormatter BR_DATE =
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
-    ValidadorImportacao(Validator validator) {
+    public ValidadorImportacao(Validator validator) {
         this.validator = validator;
     }
 
-    List<Row> rows(Upload upload) {
+    public List<Row> rows(Upload upload) {
         if (upload == null || upload.nomeArquivo() == null || upload.nomeArquivo().isBlank() || upload.linhas() == null
                 || upload.linhas().isEmpty() || upload.linhasLidas() == null
                 || upload.linhasLidas() < upload.linhas().size()) {
@@ -67,7 +71,7 @@ class ValidadorImportacao {
         return result;
     }
 
-    Row row(Input input) {
+    public Row row(Input input) {
         if (input == null) {
             throw invalid("Linha de cliente ausente.");
         }
