@@ -8,7 +8,7 @@
         <div class="font-['Space_Grotesk'] font-bold text-2xl text-white mb-4">CTI Insights<span
             class="text-cti-laranja">.</span></div>
         <p class="text-[#A5A5A5] text-sm leading-[1.6] max-w-[320px] m-0">Transformando a gestão comercial do Provedor
-          CTI através da automação de planilhas e inteligência de dados.</p>
+          CTI com automação de planilhas e inteligência de dados.</p>
       </div>
 
       <div>
@@ -27,12 +27,12 @@
 
       <!-- Só informativo (tecnologias do projeto), por isso não são links -->
       <div>
-        <h4 class="font-['Space_Grotesk'] text-base mb-5 text-white">Stack Técnico</h4>
+        <h4 class="font-['Space_Grotesk'] text-base mb-5 text-white">Tecnologias</h4>
         <ul class="list-none p-0 m-0 space-y-3 text-sm text-[#A5A5A5]">
           <li>Vue.js (Front-end)</li>
           <li>Spring Boot (API REST)</li>
           <li>Python/Pandas (Dados)</li>
-          <li>PostgreSQL (Banco)</li>
+          <li>PostgreSQL na nuvem (Neon)</li>
         </ul>
       </div>
 
@@ -40,12 +40,11 @@
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 text-[13px] text-[#A5A5A5]">
       <div class="border-t border-white/10 mt-10 pt-8">
-        <p class="m-0">© 2026 CTI Insights. Todos os direitos reservados.</p>
-
-        <!-- Linha separada do copyright oficial da CTI: identifica o trabalho
-             como projeto acadêmico, sem se passar por parte da marca do cliente. -->
+        <!-- Crédito acadêmico (não comercial): o grupo e o curso, e na linha de
+             baixo a equipe. -->
+        <p class="m-0">© 2026 Grupo Data Pulse · Projeto Integrador II — <span class="whitespace-nowrap">SENAI "Roberto Mange"</span></p>
         <p class="mt-4 text-xs text-[#6B6B70]">
-          Projeto acadêmico — Grupo Data Pulse — SENAI Roberto Mange · Simone, Miguel, Thyphanny, Ryan, Ricardo
+          Equipe: Simone, Miguel, Thyphanny, Ryan e Ricardo
         </p>
       </div>
     </div>
