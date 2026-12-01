@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useUploadStore } from '../../stores/uploadStore'
 import { USAR_MOCK } from '../../services/api'
 import { contar, formatarNumero } from '../../utils/datas'
@@ -42,6 +42,24 @@ const listarNomes = nomes => {
 }
 
 const nomesForaDaPlanilha = computed(() => listarNomes(analise.value.foraDaPlanilha.map(cliente => cliente.nome_cliente)))
+
+// Segundos desde o clique em "Importar": no plano gratuito o envio pode levar
+// até 1 minuto (servidores acordando), e o contador mostra que a tela não travou
+const segundos = ref(0)
+let relogio = null
+
+const pararRelogio = () => {
+  clearInterval(relogio)
+  relogio = null
+}
+
+watch(() => upload.carregando, carregando => {
+  pararRelogio()
+  segundos.value = 0
+  if (carregando) relogio = setInterval(() => { segundos.value++ }, 1000)
+}, { immediate: true })
+
+onBeforeUnmount(pararRelogio)
 </script>
 
 <template>
@@ -126,6 +144,29 @@ const nomesForaDaPlanilha = computed(() => listarNomes(analise.value.foraDaPlani
       <p v-for="erro in upload.erros" :key="erro">{{ erro }}</p>
     </div>
 
+    <!-- Enquanto importa: aviso visível logo acima dos botões -->
+    <div
+      v-if="upload.carregando"
+      role="status"
+      class="flex items-start gap-3 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900"
+    >
+      <svg class="mt-0.5 h-5 w-5 shrink-0 animate-spin text-cti-azul" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="3" />
+        <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+      </svg>
+      <div>
+        <p class="font-semibold">
+          Enviando e processando a planilha…
+          <!-- O contador muda a cada segundo: fora do leitor de tela -->
+          <span v-if="segundos >= 3" class="font-normal text-blue-800" aria-hidden="true">há {{ segundos }} s</span>
+        </p>
+        <p class="mt-0.5 text-blue-800">
+          Padronizando os dados, calculando os indicadores e gravando a carteira. Isso pode levar até 1 minuto no
+          primeiro acesso do dia. Não feche esta página.
+        </p>
+      </div>
+    </div>
+
     <footer class="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-between">
       <button
         type="button"
@@ -139,10 +180,12 @@ const nomesForaDaPlanilha = computed(() => listarNomes(analise.value.foraDaPlani
       <button
         type="button"
         :disabled="upload.carregando || !upload.podeConfirmar || (exigeCiencia && !ciente)"
-        class="inline-flex items-center justify-center gap-2 rounded-md bg-cti-laranja px-6 py-2.5 text-sm font-semibold text-cti-grafite shadow-sm transition hover:enabled:bg-cti-laranja-escuro disabled:cursor-not-allowed disabled:opacity-50"
+        :aria-busy="upload.carregando"
+        class="inline-flex items-center justify-center gap-2 rounded-md bg-cti-laranja px-6 py-2.5 text-sm font-semibold text-cti-grafite shadow-sm transition hover:enabled:bg-cti-laranja-escuro"
+        :class="upload.carregando ? 'cursor-wait' : 'disabled:cursor-not-allowed disabled:opacity-50'"
         @click="emit('confirmar')"
       >
-        <svg v-if="upload.carregando" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg v-if="upload.carregando" class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="3" />
           <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
         </svg>
@@ -150,13 +193,5 @@ const nomesForaDaPlanilha = computed(() => listarNomes(analise.value.foraDaPlani
       </button>
     </footer>
 
-    <p
-      v-if="upload.carregando"
-      role="status"
-      class="text-right text-xs text-gray-500"
-    >
-      Padronizando, calculando os indicadores e gravando a carteira. Isso pode levar alguns segundos,
-      um pouco mais no primeiro acesso do dia.
-    </p>
   </section>
 </template>
