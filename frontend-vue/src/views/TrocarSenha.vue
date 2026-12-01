@@ -87,7 +87,7 @@ const classeCampo = 'w-full rounded-md border border-gray-300 px-4 py-3 text-sm 
         aria-labelledby="trocar-senha-titulo"
         class="w-full max-w-md rounded-xl border-t-4 border-cti-laranja bg-white p-6 shadow-lg ring-1 ring-gray-200 sm:p-8"
       >
-        <h1 id="trocar-senha-titulo" class="text-2xl font-bold text-cti-grafite">
+        <h1 id="trocar-senha-titulo" class="font-['Space_Grotesk'] text-2xl font-bold tracking-tight text-cti-grafite">
           {{ obrigatorio ? 'Defina sua nova senha' : 'Trocar senha' }}
         </h1>
 
