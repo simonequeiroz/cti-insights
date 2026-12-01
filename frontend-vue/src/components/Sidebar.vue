@@ -33,7 +33,7 @@ const todosItensMenu = [
   {
     caminho: '/relatorios',
     rotulo: 'Clientes',
-    icone: 'M9 17V9m3 8V5m3 12v-6M5 21h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2Z'
+    icone: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01'
   },
   {
     caminho: '/usuarios',
@@ -136,7 +136,7 @@ const sair = async () => {
 
       <RouterLink
         to="/dashboard"
-        class="text-lg font-bold tracking-tight text-cti-azul sm:block sm:text-center md:text-left md:text-xl"
+        class="font-['Space_Grotesk'] text-lg font-bold tracking-tight text-cti-azul sm:block sm:text-center md:text-left md:text-xl"
       >
         <span class="sm:hidden md:inline">CTI Insights</span><span class="hidden sm:inline md:hidden">CTI</span><span class="text-cti-laranja">.</span>
       </RouterLink>
@@ -204,7 +204,7 @@ const sair = async () => {
           Navegação
         </p>
 
-        <nav class="mt-3 flex flex-col space-y-2 sm:mt-8 md:mt-0">
+        <nav class="mt-3 flex flex-col space-y-1 sm:mt-8 md:mt-0">
 
           <RouterLink
             v-for="item in itensMenu"
@@ -212,11 +212,13 @@ const sair = async () => {
             :to="item.caminho"
             :title="rotuloDoItem(item)"
             :aria-label="rotuloDoItem(item)"
-            class="group flex items-center gap-3 rounded-[10px] sm:justify-center md:justify-start"
+            class="group flex items-center gap-3 rounded-[10px] p-1 transition-colors sm:justify-center md:justify-start"
+            :class="linkAtivo(item.caminho) ? 'bg-blue-50' : 'hover:bg-gray-100'"
           >
+            <!-- Ativo: ícone num quadrado azul e a linha inteira azul-clara -->
             <span
-              class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] transition-colors"
-              :class="linkAtivo(item.caminho) ? 'bg-cti-azul' : 'bg-gray-100 group-hover:bg-blue-50'"
+              class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] transition-colors"
+              :class="linkAtivo(item.caminho) ? 'bg-cti-azul' : 'bg-transparent'"
             >
               <span
                 v-if="avisosDoItem(item)"
@@ -227,7 +229,7 @@ const sair = async () => {
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-[17px] w-[17px] transition-colors"
-                :class="linkAtivo(item.caminho) ? 'text-white' : 'text-gray-500 group-hover:text-cti-azul'"
+                :class="linkAtivo(item.caminho) ? 'text-white' : 'text-gray-500 group-hover:text-cti-grafite'"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -242,8 +244,8 @@ const sair = async () => {
             </span>
 
             <span
-              class="font-['IBM_Plex_Mono'] text-[12.5px] uppercase tracking-wide transition-colors sm:hidden md:inline"
-              :class="linkAtivo(item.caminho) ? 'font-semibold text-cti-azul' : 'font-medium text-gray-500 group-hover:text-cti-azul'"
+              class="text-sm transition-colors sm:hidden md:inline"
+              :class="linkAtivo(item.caminho) ? 'font-semibold text-cti-azul-escuro' : 'font-medium text-gray-600 group-hover:text-cti-grafite'"
             >{{ item.rotulo }}</span>
           </RouterLink>
 
@@ -271,7 +273,7 @@ const sair = async () => {
               {{ nomeExibido }}
             </p>
 
-            <p class="font-['IBM_Plex_Mono'] text-[11px] uppercase tracking-wide text-gray-500">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-gray-500">
               {{ auth.rotuloPapel }}
             </p>
           </div>
@@ -282,11 +284,11 @@ const sair = async () => {
           to="/trocar-senha"
           title="Trocar senha"
           aria-label="Trocar senha"
-          class="mt-4 flex items-center gap-2 rounded-md text-sm font-medium text-gray-600 transition hover:text-cti-azul sm:w-full sm:justify-center md:w-auto md:justify-start"
+          class="mt-4 flex items-center gap-2 rounded-md py-1 text-[13px] font-medium text-gray-500 transition hover:text-cti-azul sm:w-full sm:justify-center md:w-auto md:justify-start"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            class="h-4 w-4 shrink-0"
+            class="h-[15px] w-[15px] shrink-0"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -307,11 +309,11 @@ const sair = async () => {
           @click="sair"
           title="Sair do sistema"
           aria-label="Sair do sistema"
-          class="mt-3 flex items-center gap-2 rounded-md text-sm font-medium text-gray-600 transition hover:text-red-600 sm:w-full sm:justify-center md:w-auto md:justify-start"
+          class="mt-1 flex items-center gap-2 rounded-md py-1 text-[13px] font-medium text-gray-500 transition hover:text-red-600 sm:w-full sm:justify-center md:w-auto md:justify-start"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            class="h-4 w-4 shrink-0"
+            class="h-[15px] w-[15px] shrink-0"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
