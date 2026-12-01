@@ -1,7 +1,7 @@
 # Tarefa: continuar a reta final do CTI Insights
 
 > Arquivo de passagem de trabalho entre sessões do Claude Code (atualizado em
-> **30/11/2026, fim da tarde**). **Apague este arquivo antes do Pull Request
+> **01/12/2026, manhã**). **Apague este arquivo antes do Pull Request
 > final.**
 >
 > **Para o Claude da próxima sessão:** leia este arquivo inteiro. Comece pela
@@ -40,7 +40,14 @@
 | #30 | Frases estatísticas **sem afirmar ausência**: com p ≥ 0,05, "não foi identificada associação/correlação estatisticamente significativa ao nível de 5%… isso não prova que não exista". **Curva ABC como primeiro insight.** |
 | #31 | **Importação sem erro falso:** quando a Vercel/Render cortam a espera (5xx sem mensagem do Spring), a tela consulta o histórico e mostra "Concluído" se a importação foi gravada. **Insights com hierarquia:** card "Insight principal" (Curva ABC + recomendação), "Carteira e equipe" e "Análises estatísticas"; texto com largura máxima. |
 | #32 | Tabelas com o mesmo tamanho de letra (upsell, prévia e histórico em 14 px). |
-| #33 | **"Faturamento de cada cliente"**: boxplot horizontal com um ponto por cliente (strip plot), no formato que a Simone definiu (seção 6). |
+| #33 | **"Faturamento de cada cliente"**: boxplot horizontal com um ponto por cliente (strip plot). Substituído no #35. |
+| #34 | Este arquivo (CONTINUAR.md) com o estado da tarde de 30/11. |
+| #35 | **Boxplot trocado por 5 cards** ("Resumo do faturamento dos clientes"), por orientação da professora. Novo `ResumoFaturamento.vue`; `GraficoDistribuicao.vue` apagado. |
+| #36 | **Insights em cards**: nos estatísticos, número + conclusão curta, e a frase completa do Python em "Ver explicação". |
+| #37 | Textos do **cadastro** e da **redefinição de senha** mais claros. |
+| #38 | Textos da tela **"Defina sua nova senha"** mais claros. |
+| #39 | Textos do **login** mais curtos e evidências refeitas. |
+| #40 | **Histórico de importação limpo** (só a carteira atual), prints 11–13 e 20 refeitos, título da nova senha na Space Grotesk. |
 
 Também em 30/11:
 - **Teste "como cliente" no site publicado** (público e logado), só leitura.
@@ -51,16 +58,33 @@ Também em 30/11:
 - Novas ferramentas em `testes/ferramentas/` (seção 4): limpeza do histórico e
   servidor local da versão de produção.
 
+### O que foi feito em 01/12 (manhã)
+
+| PR | O que mudou |
+|---|---|
+| #41 | Card **"Cada um no seu papel"** (página inicial, `Architecture.vue`) agora diz o que cada papel faz: "Consultor importa e edita, gestor acompanha, e só o administrador exclui clientes e aprova acessos." Mesclado e publicado na Vercel (conferido no site). |
+
+Também em 01/12:
+- **Pasta local sincronizada** com o GitHub (`feat/gestao-reta-final` e
+  `main` em `85ff392`).
+- **Projeto rodado localmente** (seção 4, item 5) e `dashboard.mjs`: 10 OK,
+  0 falha.
+- **Conferência dos textos de segurança com o código:** os 4 cards da página
+  inicial (acesso aprovado, papéis, BCrypt, Neon com SSL) e a tela Usuários
+  (bloqueio vale na hora, senha temporária mostrada uma vez, admin não altera
+  o próprio papel) batem com o Java (`SecurityConfig.java`,
+  `UsuarioService.java`).
+
 ## 3. O que falta (por prioridade)
 
 | # | Item | Situação |
 |---|---|---|
 | 1 | ~~Limpar o histórico~~ **Feito em 30/11:** com o "pode apagar" da Simone, foram apagadas as 20 importações antigas (10 "Com erro" e 10 cópias antigas da carteira). Ficou só a carteira atual (id 31, 32 clientes, 8 insights). | Script: `testes/ferramentas/limpar_historico_importacoes.py`. Na rede da escola a porta 5432 é bloqueada; nesse caso foi usado o driver HTTPS do Neon. |
 | 2 | **Pré-apresentação (01/12):** abrir o site e `https://cti-insights-python.onrender.com/saude` alguns minutos antes (o Render gratuito dorme após 15 min). | — |
-| 3 | ~~Atualizar as evidências~~ **Feito em 30/11:** prints 01–21, 24 e 25 refeitos contra o site publicado (18–20 com respostas simuladas) e README atualizado. Os prints 11–13 ainda mostram as tentativas "Com erro" no histórico (item 1). | Para refazer: `testes/navegador/evidencias.mjs` com o servidor da seção 4 na porta 5173. |
+| 3 | ~~Atualizar as evidências~~ **Feito em 30/11:** prints 01–21, 24 e 25 refeitos contra o site publicado (18–20 com respostas simuladas) e README atualizado. Prints 11–13 refeitos com o histórico limpo no #40. **O print da página inicial não mostra o texto novo do card de papéis (#41):** refazer se ele aparecer nas evidências. | Para refazer: `testes/navegador/evidencias.mjs` com o servidor da seção 4 na porta 5173. |
 | 4 | **Revisar `docs/RELATORIO-FINAL.md` e `README.md`** com o que mudou em 30/11: qui-quadrado (teste estatístico aplicado), gráficos de linha, dispersão e histograma (boxplot trocado por cards), contratações em linha, insights com hierarquia e recomendação, correção da importação. A linha 94 do relatório fala em "4 gráficos": conferir. | — |
 | 5 | **Teste `importacao.mjs`**: 1 falha antiga ("alterações manuais identificadas"); espera linhas de inclusão/edição/exclusão no histórico, apagadas em 27/11. Ajustar o teste para não depender delas. | Não é defeito do sistema. |
-| 6 | **Contas dos integrantes:** cada um cria a conta em "Criar conta" e a Simone aprova (para mostrar aprovação e papéis ao vivo). Falta o usuário do GitHub do Ryan no Kanban. | — |
+| 6 | **Contas dos integrantes:** cada um cria a conta em "Criar conta" e a Simone aprova (para mostrar aprovação e papéis ao vivo). Hoje a equipe tem só Consultores (Ricardo e Marcos) e a Simone como Administradora: **aprovar alguém como Gestor**, para os três papéis do card aparecerem na tela Usuários. Falta o usuário do GitHub do Ryan no Kanban. | — |
 | 7 | **Vídeo pitch** (até 09/12). | Todos |
 | 8 | **Antes do PR final (03/12):** apagar este arquivo, abrir o PR de `feat/gestao-reta-final` → `main` e criar a tag da entrega. | Simone |
 | 9 | (Opcional, depois de 03/12) Java "acorda" o Python antes do ETL e registra o motivo das falhas no log. | — |
@@ -99,6 +123,7 @@ Também em 30/11:
    $env:VITE_USE_MOCK='false'; $env:VITE_API_URL='/api'; npm run build
    npx vite preview --config ../testes/ferramentas/vite-preview-render.mjs
    ```
+   **Faça o build no PowerShell, não no Git Bash** (seção 7).
    Em outro terminal: `cd testes/navegador` e `node estatistica.mjs`,
    `node dashboard.mjs`, `node front.mjs` etc. (leem o `backend-java/.env`).
    **O banco é o da apresentação:** não rode `edicao-cliente.mjs` nem
@@ -167,6 +192,11 @@ Também em 30/11:
 - **Navegador com versão antiga do site:** Ctrl+F5.
 - **Porta 5173 ocupada:** o Vite para com "Port 5173 is already in use";
   feche o servidor antigo (o Spring só aceita essa origem no ambiente local).
+- **Build do front pelo Git Bash quebra o login local:** o Git Bash converte
+  `VITE_API_URL=/api` em `C:/.../Programs/Git/api`. A tela mostra "Não foi
+  possível falar com o servidor" sem nenhum pedido de rede. Faça o build no
+  PowerShell (ou use `MSYS_NO_PATHCONV=1` no Bash). Para conferir: não pode
+  haver `Programs/Git` em `frontend-vue/dist/assets/*.js`.
 - **Testes Java no Neon:** o `TEST_DB_URL` precisa do endereço **sem
   `-pooler`**.
 - **`ADMIN_*` só vale no primeiro start** do Java. Para trocar a conta, use
@@ -186,7 +216,8 @@ Também em 30/11:
   2. mostrar uma tabela de problemas, com o impacto de cada um;
   3. propor a correção e esperar o "pode aplicar";
   4. implementar e testar;
-  5. fazer commit e push na branch e abrir o PR (quem mescla é a Simone).
+  5. fazer commit e push na branch e abrir o PR (quem mescla é a Simone; o
+     Claude só mescla quando ela pede, como no #41).
 - Quando um pedido parecer contradizer algo que ela disse antes, **confirme
   em uma frase** antes de implementar.
 - **Nada que grave no banco da apresentação** sem autorização explícita
