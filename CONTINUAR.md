@@ -55,7 +55,7 @@ Também em 30/11:
 
 | # | Item | Situação |
 |---|---|---|
-| 1 | **Limpar o histórico** da tela Importar: 10 tentativas "Com erro" (29 e 30/11). | Script pronto: `testes/ferramentas/limpar_erros_historico.py`. Precisa do `analytics-python/.env` (senha do banco). **Rode primeiro sem `--apagar`, mostre a lista à Simone e só apague com o "pode apagar" dela.** As ~9 importações repetidas com sucesso de 30/11 (15:16 a 15:46) ficam: estão ligadas a clientes e insights. |
+| 1 | ~~Limpar o histórico~~ **Feito em 30/11:** com o "pode apagar" da Simone, foram apagadas as 20 importações antigas (10 "Com erro" e 10 cópias antigas da carteira). Ficou só a carteira atual (id 31, 32 clientes, 8 insights). | Script: `testes/ferramentas/limpar_historico_importacoes.py`. Na rede da escola a porta 5432 é bloqueada; nesse caso foi usado o driver HTTPS do Neon. |
 | 2 | **Pré-apresentação (01/12):** abrir o site e `https://cti-insights-python.onrender.com/saude` alguns minutos antes (o Render gratuito dorme após 15 min). | — |
 | 3 | ~~Atualizar as evidências~~ **Feito em 30/11:** prints 01–21, 24 e 25 refeitos contra o site publicado (18–20 com respostas simuladas) e README atualizado. Os prints 11–13 ainda mostram as tentativas "Com erro" no histórico (item 1). | Para refazer: `testes/navegador/evidencias.mjs` com o servidor da seção 4 na porta 5173. |
 | 4 | **Revisar `docs/RELATORIO-FINAL.md` e `README.md`** com o que mudou em 30/11: qui-quadrado (teste estatístico aplicado), gráficos de linha, dispersão e histograma (boxplot trocado por cards), contratações em linha, insights com hierarquia e recomendação, correção da importação. A linha 94 do relatório fala em "4 gráficos": conferir. | — |
