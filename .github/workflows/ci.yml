@@ -1,0 +1,71 @@
+# Integração contínua (CI): a cada Pull Request e a cada push na main, o
+# GitHub confere automaticamente se o projeto continua funcionando.
+# A entrega contínua (CD) fica com a Vercel (front) e o Render (Java e
+# Python), que publicam sozinhos depois do merge na main.
+#
+# Não usa senha nem banco: os testes de integração do Java só rodam quando
+# TEST_DB_URL existe, e aqui ele não existe.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend-java:
+    name: Back-end (Java + testes)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend-java
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Compilar e rodar os testes
+        run: |
+          chmod +x mvnw
+          ./mvnw -B test
+
+  frontend-vue:
+    name: Front-end (lint + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend-vue
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend-vue/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npx eslint .
+      - name: Build de produção
+        run: npm run build
+        env:
+          VITE_USE_MOCK: 'false'
+          VITE_API_URL: /api
+
+  analytics-python:
+    name: Python (dependências + sintaxe)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: analytics-python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: analytics-python/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Conferir que todos os arquivos compilam
+        run: python -m py_compile *.py
