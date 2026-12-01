@@ -34,7 +34,7 @@ Cada tarefa tem **responsável, área, sprint e prazo**. Há duas visões:
 | Thyphanny Katherine Silva Franca | Front-end (Vue 3 / Tailwind CSS) | `frontend-vue/` |
 | Miguel Herculano Viana | Ciência de Dados (Python/pandas) | `analytics-python/` |
 | Ryan Vinicius da Silva | Banco de dados e nuvem (PostgreSQL/Neon, deploy) | `database/` |
-| Simone Queiroz Batista | Gestão, SAGA e QA (repositório, integração, testes e documentação) | `docs/`, `evidencias/`, `testes/` |
+| Simone Queiroz Batista | Scrum Master e líder do projeto; DevOps (publicação na nuvem e CI) e QA (repositório, integração, testes e documentação) | `docs/`, `evidencias/`, `testes/`, `.github/` |
 
 ## Sprints
 
