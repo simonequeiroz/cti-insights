@@ -1,7 +1,7 @@
 # Tarefa: continuar a reta final do CTI Insights
 
 > Arquivo de passagem de trabalho entre sessões do Claude Code (atualizado em
-> **01/12/2026, tarde**). **Apague este arquivo antes do Pull Request
+> **01/12/2026, fim da tarde**). **Apague este arquivo antes do Pull Request
 > final.**
 >
 > **Para o Claude da próxima sessão:** leia este arquivo inteiro. Comece pela
@@ -13,11 +13,14 @@
   (ADS Turma B). O sistema recebe a planilha da carteira de clientes do
   Provedor CTI, padroniza os dados (Python), grava no PostgreSQL do Neon e
   mostra dashboard, insights e upsell (Vue + Spring Boot).
-- Quem conduz o trabalho com o Claude é a **Simone**. Desde 30/11 ela é dona
-  de **Gestão, SAGA, QA, DevOps (deploy) e Front-end**: a Thyphanny passou o
-  front para ela, porque está sem computador. Não é preciso "avisar a
-  Thyphanny" sobre mudanças no front; dê à Simone o necessário para ela mesma
-  explicar na apresentação.
+- Quem conduz o trabalho com o Claude é a **Simone**. Na prática, desde 30/11
+  ela faz as mudanças no front (a Thyphanny está sem computador) e cuida do
+  deploy e do CI. Não é preciso "avisar a Thyphanny" sobre mudanças no front.
+- **Papéis oficiais (decisão da Simone em 01/12, PR #48):** Simone é
+  **Scrum Master e líder do projeto; DevOps (publicação e CI) e QA**; a
+  **Thyphanny é a responsável pelo front-end** e apresenta as telas. Use
+  esses títulos em qualquer documento; não escreva que a Simone "assumiu o
+  front-end".
 - **Prazos:**
   - **Terça, 01/12/2026:** pré-apresentação ao coordenador.
   - **Quinta, 03/12/2026:** entrega final (PR final e tag).
@@ -66,10 +69,23 @@ Também em 30/11:
 | #42 | Este arquivo com o estado da manhã de 01/12. |
 | #43 | **Rodapé** (`Footer.vue`): "© 2026 Grupo Data Pulse · Projeto Integrador II — SENAI "Roberto Mange"" no lugar de "Todos os direitos reservados"; "Equipe: Simone, Miguel, Thyphanny, Ryan e Ricardo"; "Stack Técnico" → "Tecnologias"; "PostgreSQL na nuvem (Neon)". **Tela Usuários** (`Usuarios.vue`), a partir de uma análise de UX que a Simone trouxe: quadro compacto "O que cada papel faz" (textos de `utils/papeis.js`, os mesmos do cadastro); abertura mais curta; botão "Redefinir senha" com dica ao passar o mouse; **confirmação numa janela do sistema** (recusar, bloquear, redefinir senha; foco em "Cancelar", Esc cancela) no lugar do `window.confirm`; iniciais de cada pessoa, "Acesso ativo" e rótulo "Papel de acesso". `usuarios.mjs` parte A ajustado: 20 OK. Publicado (rodapé conferido no site). |
 | #44 | **Importar, durante o envio:** botão "Importando..." continua laranja forte (não desbotado) e, acima dos botões, aviso azul com ícone girando: "Enviando e processando a planilha… há N s — … pode levar até 1 minuto no primeiro acesso do dia. Não feche esta página." (`EtapaConfirmar.vue`; testado com o envio simulado). **Menu lateral** (`Sidebar.vue`), a partir de uma análise de UX que a Simone trouxe: itens na fonte das telas e só com a inicial maiúscula; item ativo com a linha inteira azul-clara e o ícone num quadrado azul; inativos só com o ícone e fundo cinza ao passar o mouse; ícone de lista em Clientes; logo na Space Grotesk; "Trocar senha" e "Sair" mais discretos. `menu-lateral.mjs`: 14 OK. Este CONTINUAR.md também. |
+| #45 | **Back-end alinhado às aulas 01–05 de Desenvolvimento Back-end** (Prof. Daniel Vieira). Classes separadas em pacotes `controller/`, `service/`, `repository/`, `exception/`, `config/` e `model/` (com `git mv`; `AdminBootstrap` foi para `config/`). `Telemetria` virou classe mãe de `TelemetriaSucesso` e `TelemetriaErro` (`resumo()` com `super.resumo()`; `Telemetria.de(...)` escolhe pelo status). Construtor de `Cliente` recusa nível fora de A/B/C. `mvnw test`: 7 OK, 4 de integração pulados sem banco. API conferida subindo localmente ("Started CtiInsightsApplication") e no site publicado (login, Dashboard, Clientes e Usuários com 200). |
+| #46 | **CI no GitHub Actions** (`.github/workflows/ci.yml`): a cada PR e push na `main`, testa o Java (`mvnw test`), faz lint e build do Vue e confere o Python (`pip install` + `py_compile`). Sem senha nem banco. 3 de 3 jobs verdes, inclusive na `main`. |
+| #47 | **Relatório final e README** com o estado de 01/12: 5 gráficos (não 4), cards, qui-quadrado (p = 0,069) e correlação (r = 0,785), back-end em pacotes e POO, CI/CD, testes de 01/12; README com publicação "Pronto" e CI. |
+| #48 | **Papéis da equipe** iguais ao roteiro da apresentação (README, relatório seção 8, DIVISAO-DE-TAREFAS): Simone Scrum Master/líder, DevOps e QA; Thyphanny front-end. |
 
 Também em 01/12:
 - **Pasta local sincronizada** com o GitHub (`feat/gestao-reta-final` e
-  `main` em `474a647` no fim do dia).
+  `main` em `97c7b4c` no fim do dia).
+- **Comparação com as aulas de Back-end** (PDFs A01–A05 que a Simone trouxe):
+  classes, três exceções, CRUD `/api/clientes`, CORS e POO já atendiam. As
+  diferenças foram resolvidas no #45 e no #46. Ficaram só explicadas (seção 5):
+  objetos sem setters e atributos do diagrama que a planilha não tem.
+- **Roteiro da pré-apresentação** montado com a Simone (no chat, não está em
+  arquivo): ordem Simone → Thyphanny → Ricardo → Miguel → Thyphanny → Miguel →
+  Thyphanny → Ricardo → Ryan → Simone; checklist por disciplina; passo a passo
+  para acordar o Render, abrir as abas e **não confirmar importação** na
+  demonstração.
 - **Projeto rodado localmente** (seção 4, item 5) e `dashboard.mjs`: 10 OK,
   0 falha.
 - **Conferência dos textos de segurança com o código:** os 4 cards da página
@@ -90,9 +106,10 @@ Também em 01/12:
 | # | Item | Situação |
 |---|---|---|
 | 1 | ~~Limpar o histórico~~ **Feito em 30/11:** com o "pode apagar" da Simone, foram apagadas as 20 importações antigas (10 "Com erro" e 10 cópias antigas da carteira). Ficou só a carteira atual (id 31, 32 clientes, 8 insights). | Script: `testes/ferramentas/limpar_historico_importacoes.py`. Na rede da escola a porta 5432 é bloqueada; nesse caso foi usado o driver HTTPS do Neon. |
-| 2 | **Pré-apresentação (01/12):** abrir o site e `https://cti-insights-python.onrender.com/saude` alguns minutos antes (o Render gratuito dorme após 15 min). | — |
+| 2 | **Pré-apresentação (01/12):** feita no fim do dia. **Perguntar à Simone o que o coordenador apontou** e tratar isso primeiro. | Simone |
 | 3 | ~~Atualizar as evidências~~ **Feito em 30/11:** prints 01–21, 24 e 25 refeitos contra o site publicado (18–20 com respostas simuladas) e README atualizado. Prints 11–13 refeitos com o histórico limpo no #40. **Desatualizados depois de 01/12:** 01 e 02 (página inicial: card de papéis do #41 e rodapé do #43), 17 e 18 (Usuários, #43), 19 (a senha temporária agora passa por uma confirmação do sistema) e **todos os prints de telas logadas** (08–10, 11–19, 24, 25), por causa do menu lateral novo (#44). Refazer antes da entrega de 03/12. | Para refazer: `testes/navegador/evidencias.mjs` com o servidor da seção 4 na porta 5173. |
-| 4 | **Revisar `docs/RELATORIO-FINAL.md` e `README.md`** com o que mudou em 30/11: qui-quadrado (teste estatístico aplicado), gráficos de linha, dispersão e histograma (boxplot trocado por cards), contratações em linha, insights com hierarquia e recomendação, correção da importação. A linha 94 do relatório fala em "4 gráficos": conferir. | — |
+| 4 | ~~Revisar relatório e README~~ **Feito em 01/12 (#47 e #48).** Se algo mudar até 03/12, atualizar a seção 6 (testes) do relatório. | — |
+| 4b | (Opcional) **Rodar os 4 testes de integração** do Java no Neon: o relatório diz "4 de 4 na última execução com banco", sem rodar depois do #45. Só a Simone tem a senha: ela roda no terminal dela (variáveis `TEST_DB_URL` **sem** `-pooler`, `TEST_DB_USER`, `TEST_DB_PASSWORD` digitada com `Read-Host -AsSecureString`) e `.\mvnw.cmd -B test`; esperado 11 testes, 0 pulados. O teste cria e apaga um esquema temporário; não toca a carteira. | Simone decidiu deixar como está em 01/12 |
 | 5 | **Teste `importacao.mjs`**: 1 falha antiga ("alterações manuais identificadas"); espera linhas de inclusão/edição/exclusão no histórico, apagadas em 27/11. Ajustar o teste para não depender delas. | Não é defeito do sistema. |
 | 6 | **Contas dos integrantes:** cada um cria a conta em "Criar conta" e a Simone aprova (para mostrar aprovação e papéis ao vivo). Hoje a equipe tem só Consultores (Ricardo e Marcos) e a Simone como Administradora: **aprovar alguém como Gestor**, para os três papéis do card aparecerem na tela Usuários. Falta o usuário do GitHub do Ryan no Kanban. | — |
 | 7 | **Vídeo pitch** (até 09/12). | Todos |
@@ -134,6 +151,9 @@ Também em 01/12:
    npx vite preview --config ../testes/ferramentas/vite-preview-render.mjs
    ```
    **Faça o build no PowerShell, não no Git Bash** (seção 7).
+   Java nesta máquina: o JDK 21 está em `%USERPROFILE%\.jdks\jdk-21.0.13.1+2`
+   e não está no PATH; antes do `mvnw`, defina `$env:JAVA_HOME` com esse
+   caminho.
    Em outro terminal: `cd testes/navegador` e `node estatistica.mjs`,
    `node dashboard.mjs`, `node front.mjs` etc. (leem o `backend-java/.env`).
    **O banco é o da apresentação:** não rode `edicao-cliente.mjs` nem
@@ -173,6 +193,17 @@ Também em 01/12:
   resultado real.
 - A estrutura sugerida na ementa tem `graficos.py` e `output/`; o projeto não
   tem, porque os gráficos são desenhados no front com os números do Python.
+- **"Por que as classes não têm setters?"** São imutáveis (`private final`):
+  o objeto é validado no construtor (ex.: nível A/B/C no `Cliente`) e não pode
+  ser alterado depois. É um encapsulamento mais rígido que o do setter.
+- **"Falta matrícula, categoria, status do contrato…"** Os atributos seguem as
+  colunas reais da planilha da CTI, que não traz esses dados; criar seria
+  inventar dado.
+- **"Onde está a herança/polimorfismo?"** Todas as classes herdam `Entidade`;
+  `Telemetria` → `TelemetriaSucesso` e `TelemetriaErro`, com `resumo()`
+  sobrescrito chamando `super.resumo()` (como no exemplo da aula 05).
+- **"Tem CI/CD?"** CI: GitHub Actions testa Java, Vue e Python a cada PR (aba
+  Actions). CD: Vercel e Render publicam sozinhos depois do merge na `main`.
 
 ## 6. Decisões da Simone (não mudar sem perguntar)
 
@@ -187,6 +218,10 @@ Também em 01/12:
 - **Tela Usuários (01/12):** confirmações em janela do sistema, nunca
   `window.confirm`. Bloco de papéis compacto e no topo (o administrador
   precisa dele ao escolher o papel). Sem menu "⋯" e sem indicadores.
+- **Back-end (01/12):** pacotes por camada; objetos imutáveis, sem setters;
+  não criar atributos que a planilha não tem. Mudanças futuras mantêm isso.
+- **Testes de integração (01/12):** a Simone preferiu não rodar no Neon antes
+  da entrega; o relatório diz "na última execução com banco".
 - **Menu lateral (01/12):** fonte das telas, só a inicial maiúscula; ativo
   com a linha azul-clara; largura atual (256 px / 192 px) mantida.
 - **Importar (01/12):** durante o envio, aviso visível com contador de
@@ -216,6 +251,13 @@ Também em 01/12:
   possível falar com o servidor" sem nenhum pedido de rede. Faça o build no
   PowerShell (ou use `MSYS_NO_PATHCONV=1` no Bash). Para conferir: não pode
   haver `Programs/Git` em `frontend-vue/dist/assets/*.js`.
+- **Push de workflow do GitHub Actions recusado** ("without `workflow`
+  scope"): a autorização do `gh` precisa do escopo `workflow`. A Simone roda
+  `gh auth refresh -h github.com -s workflow` e confirma no navegador (já
+  feito em 01/12).
+- **Commit com `git add -A` numa pasta levou mudanças de outro assunto** (01/12,
+  desfeito antes do push): em commits separados por assunto, adicione os
+  arquivos um a um e confira com `git diff --cached --stat`.
 - **Testes Java no Neon:** o `TEST_DB_URL` precisa do endereço **sem
   `-pooler`**.
 - **`ADMIN_*` só vale no primeiro start** do Java. Para trocar a conta, use
