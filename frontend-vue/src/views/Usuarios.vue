@@ -30,6 +30,11 @@ const papelEscolhido = ref({})
 const senhaGerada = ref(null)
 const copiada = ref(false)
 
+// Elemento que tinha o foco antes de abrir uma janela (volta para ele ao
+// fechar). Na senha temporária, é o botão "Redefinir senha" guardado ao
+// abrir a confirmação.
+let focoAnterior = null
+
 const carregar = async () => {
   try {
     usuarios.value = await listarUsuarios()
@@ -58,10 +63,43 @@ const ehVoce = usuario => usuario.email === auth.email
 
 const SITUACOES = {
   PENDENTE: { texto: 'Aguardando', classe: 'bg-amber-50 text-amber-700' },
-  APROVADO: { texto: 'Com acesso', classe: 'bg-green-50 text-green-600' },
+  APROVADO: { texto: 'Acesso ativo', classe: 'bg-green-50 text-green-600' },
   // O banco guarda uma situação só para recusado e bloqueado (REJEITADO)
   REJEITADO: { texto: 'Recusado ou bloqueado', classe: 'bg-red-50 text-red-500' }
 }
+
+// Iniciais do nome (primeiro e último), como no avatar do menu lateral
+const iniciais = nome => {
+  const partes = (nome || '').split(' ').filter(Boolean)
+  if (partes.length > 1) return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase()
+  return (partes[0] || '?').slice(0, 2).toUpperCase()
+}
+
+// Janela de confirmação no visual do sistema (no lugar do window.confirm).
+// pedirConfirmacao devolve uma Promise: true = confirmou, false = cancelou.
+const confirmacao = ref(null)
+const botaoCancelar = ref(null)
+let responderConfirmacao = null
+
+const pedirConfirmacao = opcoes => new Promise(resolve => {
+  focoAnterior = document.activeElement
+  responderConfirmacao = resolve
+  confirmacao.value = opcoes
+})
+
+const fecharConfirmacao = resposta => {
+  confirmacao.value = null
+  responderConfirmacao?.(resposta)
+  responderConfirmacao = null
+  if (!resposta) focoAnterior?.focus?.()
+}
+
+// Ao abrir, o foco vai para "Cancelar" (a opção segura)
+watch(confirmacao, async aberta => {
+  if (!aberta) return
+  await nextTick()
+  botaoCancelar.value?.focus()
+})
 
 const papelMudou = usuario => papelEscolhido.value[usuario.id] !== usuario.papel
 
@@ -87,16 +125,26 @@ const salvar = async (usuario, status, mensagemSucesso) => {
 const aprovar = usuario => salvar(usuario, STATUS_CONTA.APROVADO,
   `${usuario.nome} agora tem acesso, como ${rotuloPapel(papelEscolhido.value[usuario.id])}.`)
 
-const recusar = usuario => {
-  if (!window.confirm(`Recusar o cadastro de ${usuario.nome}? A pessoa não conseguirá entrar. Você pode aprovar depois, se mudar de ideia.`)) return
+const recusar = async usuario => {
+  if (!await pedirConfirmacao({
+    titulo: 'Recusar cadastro?',
+    texto: `${usuario.nome} não conseguirá entrar. Você pode aprovar depois, se mudar de ideia.`,
+    botao: 'Recusar cadastro',
+    perigo: true
+  })) return
   salvar(usuario, STATUS_CONTA.REJEITADO, `O cadastro de ${usuario.nome} foi recusado.`)
 }
 
 const salvarPapel = usuario => salvar(usuario, STATUS_CONTA.APROVADO,
   `${usuario.nome} agora é ${rotuloPapel(papelEscolhido.value[usuario.id])}. A mudança já vale, mesmo se a pessoa estiver logada.`)
 
-const bloquear = usuario => {
-  if (!window.confirm(`Bloquear o acesso de ${usuario.nome}? A pessoa sai do sistema na hora e não consegue mais entrar. Você pode reativar depois.`)) return
+const bloquear = async usuario => {
+  if (!await pedirConfirmacao({
+    titulo: 'Bloquear acesso?',
+    texto: `${usuario.nome} sai do sistema na hora e não consegue mais entrar. Você pode reativar depois.`,
+    botao: 'Bloquear acesso',
+    perigo: true
+  })) return
   papelEscolhido.value = { ...papelEscolhido.value, [usuario.id]: usuario.papel }
   salvar(usuario, STATUS_CONTA.REJEITADO, `O acesso de ${usuario.nome} foi bloqueado.`)
 }
@@ -105,11 +153,12 @@ const reativar = usuario => salvar(usuario, STATUS_CONTA.APROVADO,
   `${usuario.nome} voltou a ter acesso, como ${rotuloPapel(papelEscolhido.value[usuario.id])}.`)
 
 const gerarSenha = async usuario => {
-  if (!window.confirm(`Redefinir a senha de ${usuario.nome}?
-
-Use só se a pessoa perdeu a senha. Para aprovar um cadastro, isso não é necessário: a pessoa entra com a senha que criou.
-
-Será gerada uma senha temporária, e a senha atual dessa pessoa deixa de funcionar.`)) return
+  if (!await pedirConfirmacao({
+    titulo: 'Redefinir senha?',
+    texto: `Use só se ${usuario.nome} esqueceu a senha. Para aprovar um cadastro, isso não é necessário: a pessoa entra com a senha que criou. Será gerada uma senha temporária, e a senha atual deixa de funcionar.`,
+    botao: 'Gerar senha temporária',
+    perigo: false
+  })) return
   ocupado.value = usuario.id
   try {
     const senha = await gerarSenhaTemporaria(usuario.id)
@@ -125,11 +174,9 @@ Será gerada uma senha temporária, e a senha atual dessa pessoa deixa de funcio
 // Janela da senha: ao abrir, o foco vai para "Copiar senha"; Esc fecha e o
 // foco volta ao botão que abriu a janela (acessibilidade pelo teclado)
 const botaoCopiar = ref(null)
-let focoAnterior = null
 
 watch(senhaGerada, async aberta => {
   if (!aberta) return
-  focoAnterior = document.activeElement
   await nextTick()
   botaoCopiar.value?.focus()
 })
@@ -140,7 +187,9 @@ const fecharSenha = () => {
 }
 
 const aoTeclar = evento => {
-  if (evento.key === 'Escape' && senhaGerada.value) fecharSenha()
+  if (evento.key !== 'Escape') return
+  if (confirmacao.value) fecharConfirmacao(false)
+  else if (senhaGerada.value) fecharSenha()
 }
 onMounted(() => window.addEventListener('keydown', aoTeclar))
 onBeforeUnmount(() => window.removeEventListener('keydown', aoTeclar))
@@ -160,6 +209,7 @@ const avaliadoPor = usuario => {
 }
 
 const classeSelect = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-cti-azul disabled:opacity-60'
+const classeAvatar = "flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[#FFF4E5] font-['IBM_Plex_Mono'] text-[11px] font-bold text-cti-laranja-texto"
 const classeBotao = 'rounded-md border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50'
 </script>
 
@@ -178,10 +228,22 @@ const classeBotao = 'rounded-md border px-3 py-1.5 text-xs font-semibold transit
             Usuários
           </h1>
           <p class="mt-2 text-sm text-gray-500">
-            Aprove cadastros, defina o papel de cada pessoa e bloqueie quem não deve mais entrar. Quem é
-            aprovado entra com a senha que criou no cadastro; a redefinição de senha é só para quem a esqueceu.
+            Aprove novos cadastros, defina o papel de cada pessoa e bloqueie quem não deve mais entrar.
           </p>
         </header>
+
+        <!-- O QUE CADA PAPEL FAZ: ajuda o administrador a escolher o papel.
+             Os textos vêm de utils/papeis.js (os mesmos do cadastro). -->
+
+        <section aria-labelledby="papeis-titulo" class="rounded-lg border border-gray-200 bg-gray-50/80 px-5 py-3">
+          <h2 id="papeis-titulo" class="text-xs font-semibold uppercase tracking-wide text-gray-500">O que cada papel faz</h2>
+          <dl class="mt-2 grid gap-x-6 gap-y-2 text-xs sm:grid-cols-3">
+            <div v-for="papel in PAPEIS" :key="papel.valor">
+              <dt class="font-semibold text-cti-grafite">{{ papel.rotulo }}</dt>
+              <dd class="mt-0.5 text-gray-500">{{ papel.descricao }}</dd>
+            </div>
+          </dl>
+        </section>
 
         <p v-if="carregando" class="text-sm text-gray-500">Carregando usuários...</p>
         <p v-else-if="erroCarregar" role="alert" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
@@ -213,10 +275,13 @@ const classeBotao = 'rounded-md border px-3 py-1.5 text-xs font-semibold transit
                 :key="usuario.id"
                 class="flex flex-col gap-3 p-5 md:flex-row md:items-center md:justify-between"
               >
-                <div class="min-w-0">
-                  <p class="font-semibold text-cti-grafite">{{ usuario.nome }}</p>
-                  <p class="break-all text-sm text-gray-500">{{ usuario.email }}</p>
-                  <p class="mt-0.5 text-xs text-gray-400">Cadastrado em {{ formatarDataHora(usuario.criadoEm) }}</p>
+                <div class="flex min-w-0 items-start gap-3">
+                  <div aria-hidden="true" :class="classeAvatar">{{ iniciais(usuario.nome) }}</div>
+                  <div class="min-w-0">
+                    <p class="font-semibold text-cti-grafite">{{ usuario.nome }}</p>
+                    <p class="break-all text-sm text-gray-500">{{ usuario.email }}</p>
+                    <p class="mt-0.5 text-xs text-gray-400">Cadastrado em {{ formatarDataHora(usuario.criadoEm) }}</p>
+                  </div>
                 </div>
 
                 <div class="w-full md:w-auto">
@@ -276,23 +341,27 @@ const classeBotao = 'rounded-md border px-3 py-1.5 text-xs font-semibold transit
                 class="grid grid-cols-1 gap-3 p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.6fr)] lg:items-center"
               >
                 <!-- Quem é -->
-                <div class="min-w-0">
-                  <p class="font-semibold text-cti-grafite">
-                    {{ usuario.nome }}
-                    <span v-if="ehVoce(usuario)" class="text-xs font-normal text-gray-500">(você)</span>
-                  </p>
-                  <p class="break-all text-sm text-gray-500">{{ usuario.email }}</p>
-                  <p class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-400">
-                    <span class="rounded-full px-2.5 py-0.5 font-semibold" :class="SITUACOES[usuario.status].classe">
-                      {{ SITUACOES[usuario.status].texto }}
-                    </span>
-                    <span v-if="!usuario.avaliadoPor && usuario.status === STATUS_CONTA.APROVADO">Conta criada automaticamente (primeiro administrador)</span>
-                    <span v-else>Avaliado por {{ avaliadoPor(usuario) }}</span>
-                  </p>
+                <div class="flex min-w-0 items-start gap-3">
+                  <div aria-hidden="true" :class="classeAvatar">{{ iniciais(usuario.nome) }}</div>
+                  <div class="min-w-0">
+                    <p class="font-semibold text-cti-grafite">
+                      {{ usuario.nome }}
+                      <span v-if="ehVoce(usuario)" class="text-xs font-normal text-gray-500">(você)</span>
+                    </p>
+                    <p class="break-all text-sm text-gray-500">{{ usuario.email }}</p>
+                    <p class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-400">
+                      <span class="rounded-full px-2.5 py-0.5 font-semibold" :class="SITUACOES[usuario.status].classe">
+                        {{ SITUACOES[usuario.status].texto }}
+                      </span>
+                      <span v-if="!usuario.avaliadoPor && usuario.status === STATUS_CONTA.APROVADO">Conta criada automaticamente (primeiro administrador)</span>
+                      <span v-else>Avaliado por {{ avaliadoPor(usuario) }}</span>
+                    </p>
+                  </div>
                 </div>
 
                 <!-- Papel -->
                 <div>
+                  <p class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400" aria-hidden="true">Papel de acesso</p>
                   <template v-if="ehVoce(usuario)">
                     <p class="text-sm text-gray-700">{{ rotuloPapel(usuario.papel) }}</p>
                     <p class="text-xs text-gray-400">O seu próprio papel não pode ser alterado aqui.</p>
@@ -332,9 +401,10 @@ const classeBotao = 'rounded-md border px-3 py-1.5 text-xs font-semibold transit
                       type="button"
                       :disabled="ocupado === usuario.id"
                       :class="[classeBotao, 'border-gray-300 bg-white text-gray-700 hover:border-cti-azul hover:text-cti-azul']"
+                      title="Para quem esqueceu a senha: gera uma senha temporária, mostrada uma única vez."
                       @click="gerarSenha(usuario)"
                     >
-                      Redefinir senha (esqueceu a senha)
+                      Redefinir senha
                     </button>
                     <button
                       type="button"
@@ -407,6 +477,43 @@ const classeBotao = 'rounded-md border px-3 py-1.5 text-xs font-semibold transit
             @click="copiarSenha"
           >
             {{ copiada ? 'Copiada ✓' : 'Copiar senha' }}
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Confirmação (recusar, bloquear, redefinir senha) -->
+    <div
+      v-if="confirmacao"
+      class="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-6"
+      @click.self="fecharConfirmacao(false)"
+    >
+      <section
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirmacao-titulo"
+        aria-describedby="confirmacao-texto"
+        class="w-full max-w-md rounded-t-xl bg-white p-6 shadow-xl sm:rounded-xl"
+      >
+        <h2 id="confirmacao-titulo" class="text-lg font-bold text-cti-grafite">{{ confirmacao.titulo }}</h2>
+        <p id="confirmacao-texto" class="mt-2 text-sm leading-relaxed text-gray-600">{{ confirmacao.texto }}</p>
+
+        <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button
+            ref="botaoCancelar"
+            type="button"
+            class="rounded-md border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+            @click="fecharConfirmacao(false)"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="rounded-md px-5 py-2.5 text-sm font-semibold text-white transition"
+            :class="confirmacao.perigo ? 'bg-red-600 hover:bg-red-700' : 'bg-cti-azul hover:bg-cti-azul-escuro'"
+            @click="fecharConfirmacao(true)"
+          >
+            {{ confirmacao.botao }}
           </button>
         </div>
       </section>
