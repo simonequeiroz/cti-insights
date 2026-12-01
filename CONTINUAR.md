@@ -1,7 +1,7 @@
 # Tarefa: continuar a reta final do CTI Insights
 
 > Arquivo de passagem de trabalho entre sessões do Claude Code (atualizado em
-> **01/12/2026, manhã**). **Apague este arquivo antes do Pull Request
+> **01/12/2026, tarde**). **Apague este arquivo antes do Pull Request
 > final.**
 >
 > **Para o Claude da próxima sessão:** leia este arquivo inteiro. Comece pela
@@ -58,15 +58,18 @@ Também em 30/11:
 - Novas ferramentas em `testes/ferramentas/` (seção 4): limpeza do histórico e
   servidor local da versão de produção.
 
-### O que foi feito em 01/12 (manhã)
+### O que foi feito em 01/12
 
 | PR | O que mudou |
 |---|---|
 | #41 | Card **"Cada um no seu papel"** (página inicial, `Architecture.vue`) agora diz o que cada papel faz: "Consultor importa e edita, gestor acompanha, e só o administrador exclui clientes e aprova acessos." Mesclado e publicado na Vercel (conferido no site). |
+| #42 | Este arquivo com o estado da manhã de 01/12. |
+| #43 | **Rodapé** (`Footer.vue`): "© 2026 Grupo Data Pulse · Projeto Integrador II — SENAI "Roberto Mange"" no lugar de "Todos os direitos reservados"; "Equipe: Simone, Miguel, Thyphanny, Ryan e Ricardo"; "Stack Técnico" → "Tecnologias"; "PostgreSQL na nuvem (Neon)". **Tela Usuários** (`Usuarios.vue`), a partir de uma análise de UX que a Simone trouxe: quadro compacto "O que cada papel faz" (textos de `utils/papeis.js`, os mesmos do cadastro); abertura mais curta; botão "Redefinir senha" com dica ao passar o mouse; **confirmação numa janela do sistema** (recusar, bloquear, redefinir senha; foco em "Cancelar", Esc cancela) no lugar do `window.confirm`; iniciais de cada pessoa, "Acesso ativo" e rótulo "Papel de acesso". `usuarios.mjs` parte A ajustado: 20 OK. Publicado (rodapé conferido no site). |
+| #44 | **Importar, durante o envio:** botão "Importando..." continua laranja forte (não desbotado) e, acima dos botões, aviso azul com ícone girando: "Enviando e processando a planilha… há N s — … pode levar até 1 minuto no primeiro acesso do dia. Não feche esta página." (`EtapaConfirmar.vue`; testado com o envio simulado). **Menu lateral** (`Sidebar.vue`), a partir de uma análise de UX que a Simone trouxe: itens na fonte das telas e só com a inicial maiúscula; item ativo com a linha inteira azul-clara e o ícone num quadrado azul; inativos só com o ícone e fundo cinza ao passar o mouse; ícone de lista em Clientes; logo na Space Grotesk; "Trocar senha" e "Sair" mais discretos. `menu-lateral.mjs`: 14 OK. Este CONTINUAR.md também. |
 
 Também em 01/12:
 - **Pasta local sincronizada** com o GitHub (`feat/gestao-reta-final` e
-  `main` em `85ff392`).
+  `main` em `474a647` no fim do dia).
 - **Projeto rodado localmente** (seção 4, item 5) e `dashboard.mjs`: 10 OK,
   0 falha.
 - **Conferência dos textos de segurança com o código:** os 4 cards da página
@@ -74,6 +77,13 @@ Também em 01/12:
   (bloqueio vale na hora, senha temporária mostrada uma vez, admin não altera
   o próprio papel) batem com o Java (`SecurityConfig.java`,
   `UsuarioService.java`).
+- **Da análise de UX da tela Usuários, ficaram de fora** (decisão da Simone,
+  seguindo a recomendação): ações num menu "⋯" (são só 2 botões; esconderia
+  na demonstração) e indicadores de ativos/pendentes/bloqueados (equipe de 3
+  pessoas; o selo de pendentes já existe).
+- **Da análise do menu lateral, ficou de fora** a redução da largura: o menu
+  já tem 256 px em telas grandes (192 px em notebooks); o print parecia maior
+  por causa da escala do Windows.
 
 ## 3. O que falta (por prioridade)
 
@@ -81,7 +91,7 @@ Também em 01/12:
 |---|---|---|
 | 1 | ~~Limpar o histórico~~ **Feito em 30/11:** com o "pode apagar" da Simone, foram apagadas as 20 importações antigas (10 "Com erro" e 10 cópias antigas da carteira). Ficou só a carteira atual (id 31, 32 clientes, 8 insights). | Script: `testes/ferramentas/limpar_historico_importacoes.py`. Na rede da escola a porta 5432 é bloqueada; nesse caso foi usado o driver HTTPS do Neon. |
 | 2 | **Pré-apresentação (01/12):** abrir o site e `https://cti-insights-python.onrender.com/saude` alguns minutos antes (o Render gratuito dorme após 15 min). | — |
-| 3 | ~~Atualizar as evidências~~ **Feito em 30/11:** prints 01–21, 24 e 25 refeitos contra o site publicado (18–20 com respostas simuladas) e README atualizado. Prints 11–13 refeitos com o histórico limpo no #40. **O print da página inicial não mostra o texto novo do card de papéis (#41):** refazer se ele aparecer nas evidências. | Para refazer: `testes/navegador/evidencias.mjs` com o servidor da seção 4 na porta 5173. |
+| 3 | ~~Atualizar as evidências~~ **Feito em 30/11:** prints 01–21, 24 e 25 refeitos contra o site publicado (18–20 com respostas simuladas) e README atualizado. Prints 11–13 refeitos com o histórico limpo no #40. **Desatualizados depois de 01/12:** 01 e 02 (página inicial: card de papéis do #41 e rodapé do #43), 17 e 18 (Usuários, #43), 19 (a senha temporária agora passa por uma confirmação do sistema) e **todos os prints de telas logadas** (08–10, 11–19, 24, 25), por causa do menu lateral novo (#44). Refazer antes da entrega de 03/12. | Para refazer: `testes/navegador/evidencias.mjs` com o servidor da seção 4 na porta 5173. |
 | 4 | **Revisar `docs/RELATORIO-FINAL.md` e `README.md`** com o que mudou em 30/11: qui-quadrado (teste estatístico aplicado), gráficos de linha, dispersão e histograma (boxplot trocado por cards), contratações em linha, insights com hierarquia e recomendação, correção da importação. A linha 94 do relatório fala em "4 gráficos": conferir. | — |
 | 5 | **Teste `importacao.mjs`**: 1 falha antiga ("alterações manuais identificadas"); espera linhas de inclusão/edição/exclusão no histórico, apagadas em 27/11. Ajustar o teste para não depender delas. | Não é defeito do sistema. |
 | 6 | **Contas dos integrantes:** cada um cria a conta em "Criar conta" e a Simone aprova (para mostrar aprovação e papéis ao vivo). Hoje a equipe tem só Consultores (Ricardo e Marcos) e a Simone como Administradora: **aprovar alguém como Gestor**, para os três papéis do card aparecerem na tela Usuários. Falta o usuário do GitHub do Ryan no Kanban. | — |
@@ -174,6 +184,15 @@ Também em 01/12:
   "Carteira e equipe" e "Análises estatísticas" em **grades de cards**. Nos
   estatísticos, número + conclusão curta, e a frase completa do Python em
   "Ver explicação" (30/11).
+- **Tela Usuários (01/12):** confirmações em janela do sistema, nunca
+  `window.confirm`. Bloco de papéis compacto e no topo (o administrador
+  precisa dele ao escolher o papel). Sem menu "⋯" e sem indicadores.
+- **Menu lateral (01/12):** fonte das telas, só a inicial maiúscula; ativo
+  com a linha azul-clara; largura atual (256 px / 192 px) mantida.
+- **Importar (01/12):** durante o envio, aviso visível com contador de
+  segundos e "Não feche esta página"; o botão não desbota enquanto importa.
+- **Rodapé (01/12):** crédito acadêmico (Grupo Data Pulse, PI II, SENAI), não
+  "Todos os direitos reservados"; tudo em português ("Tecnologias").
 - **Contratações:** gráfico de **linha**, com os zeros dos meses sem
   contratação (ela viu o zigue-zague com o filtro Nível C e quis manter).
 - **Frases estatísticas:** nunca mais conclusivas que os dados (p ≥ 0,05 não
