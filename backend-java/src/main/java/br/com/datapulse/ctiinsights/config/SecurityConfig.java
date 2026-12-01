@@ -1,4 +1,6 @@
-package br.com.datapulse.ctiinsights;
+package br.com.datapulse.ctiinsights.config;
+
+import br.com.datapulse.ctiinsights.service.*;
 
 import java.io.IOException;
 import java.util.List;
@@ -28,8 +30,8 @@ import org.springframework.security.web.context.NullSecurityContextRepository;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Configuration
-class SecurityConfig {
-    static final String USUARIO_ID = "cti.usuarioId";
+public class SecurityConfig {
+    public static final String USUARIO_ID = "cti.usuarioId";
 
     @Bean
     PasswordEncoder passwordEncoder() {

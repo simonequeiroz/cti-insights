@@ -4,6 +4,21 @@
 
 O CTI recebe uma planilha com a carteira comercial, padroniza os clientes e gera indicadores e oportunidades de venda de serviços. Cada importação representa uma carteira completa. O painel usa a carteira do envio normalizado mais recente e o banco mantém as versões anteriores.
 
+## Organização em pacotes
+
+As classes ficam separadas por camada, como no modelo da disciplina de Back-end:
+
+| Pacote | Classes |
+|---|---|
+| `controller` | `CarteiraController`, `UsuarioController` |
+| `service` | `CarteiraService`, `UsuarioService`, `ValidadorImportacao`, `ClienteEtl` |
+| `repository` | `TelemetriaRepository` |
+| `model` | `Entidade`, `Cliente`, `Consultor`, `Servico`, `Contrato`, `Insight`, `Telemetria`, `TelemetriaSucesso`, `TelemetriaErro` |
+| `exception` | `ErrosApi`, `ExcelInvalidoException`, `ColunaObrigatoriaException`, `ClienteDuplicadoException` |
+| `config` | `SecurityConfig`, `AdminBootstrap` |
+
+Os DTOs são `record`s dentro dos services (ex.: `CarteiraService.Client`), perto de quem os usa.
+
 ## Como explicar as classes
 
 | Componente | Responsabilidade |

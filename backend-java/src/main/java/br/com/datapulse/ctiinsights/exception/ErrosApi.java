@@ -1,4 +1,4 @@
-package br.com.datapulse.ctiinsights;
+package br.com.datapulse.ctiinsights.exception;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -12,16 +12,16 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
-class ErrosApi {
-    static class Failure extends RuntimeException {
+public class ErrosApi {
+    public static class Failure extends RuntimeException {
         final HttpStatus status;
         final String code;
 
-        Failure(HttpStatus status, String message) {
+        public Failure(HttpStatus status, String message) {
             this(status, message, null);
         }
 
-        Failure(HttpStatus status, String message, String code) {
+        public Failure(HttpStatus status, String message, String code) {
             super(message);
             this.status = status;
             this.code = code;

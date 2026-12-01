@@ -1,4 +1,7 @@
-package br.com.datapulse.ctiinsights;
+package br.com.datapulse.ctiinsights.controller;
+
+import br.com.datapulse.ctiinsights.service.*;
+import br.com.datapulse.ctiinsights.config.*;
 
 import java.util.List;
 import java.util.Map;
@@ -11,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api")
-class UsuarioController {
+public class UsuarioController {
     private final UsuarioService usuarios;
 
     UsuarioController(UsuarioService usuarios) {

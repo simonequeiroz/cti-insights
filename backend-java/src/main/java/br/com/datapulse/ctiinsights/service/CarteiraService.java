@@ -1,4 +1,7 @@
-package br.com.datapulse.ctiinsights;
+package br.com.datapulse.ctiinsights.service;
+
+import br.com.datapulse.ctiinsights.repository.*;
+import br.com.datapulse.ctiinsights.exception.*;
 
 import java.math.BigDecimal;
 import java.sql.Array;
@@ -18,14 +21,14 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-import static br.com.datapulse.ctiinsights.ErrosApi.Failure;
+import static br.com.datapulse.ctiinsights.exception.ErrosApi.Failure;
 
 @Service
-class CarteiraService {
-    record Upload(long id, String tipoOperacao, String nomeArquivo, Instant dataHora, String status,
+public class CarteiraService {
+    public record Upload(long id, String tipoOperacao, String nomeArquivo, Instant dataHora, String status,
                   Integer linhasLidas, String mensagem, String enviadoPor, Integer linhasImportadas) {}
-    record Dashboard(Upload envio, Instant geradoEm, JsonNode estatisticas, List<String> insights) {}
-    record Client(long id, String consultor, String codigo_cliente, String nome_cliente, String segmento,
+    public record Dashboard(Upload envio, Instant geradoEm, JsonNode estatisticas, List<String> insights) {}
+    public record Client(long id, String consultor, String codigo_cliente, String nome_cliente, String segmento,
                   String nivel_cliente, BigDecimal faturamento, LocalDate data_contratacao, String servico,
                   List<String> servicos, String cidade, String uf) {
 
@@ -34,7 +37,7 @@ class CarteiraService {
                     faturamento, data_contratacao.toString(), String.join(";", servicos), cidade, uf);
         }
     }
-    enum Operation { UPLOAD, CRIACAO_CLIENTE, EDICAO_CLIENTE, EXCLUSAO_CLIENTE }
+    public enum Operation { UPLOAD, CRIACAO_CLIENTE, EDICAO_CLIENTE, EXCLUSAO_CLIENTE }
 
     private static final String ACTIVE = """
             SELECT MAX(id) FROM telemetria WHERE status = 'NORMALIZADO'
@@ -71,15 +74,15 @@ class CarteiraService {
         this.telemetria = telemetria;
     }
 
-    List<Upload> listarEnvios() {
+    public List<Upload> listarEnvios() {
         return jdbc.sql(UPLOADS + " ORDER BY t.id DESC").query(CarteiraService::mapUpload).list();
     }
 
-    List<Client> listarClientes() {
+    public List<Client> listarClientes() {
         return jdbc.sql(CLIENTS + " ORDER BY c.nome, c.id").query(CarteiraService::mapClient).list();
     }
 
-    Client buscarCliente(long id) {
+    public Client buscarCliente(long id) {
         return jdbc.sql(CLIENTS + " AND c.id = ?").param(id).query(CarteiraService::mapClient).optional()
                 .orElseThrow(CarteiraService::clienteNaoEncontrado);
     }
@@ -155,7 +158,7 @@ class CarteiraService {
     }
 
     private static Upload mapUpload(ResultSet rs, int row) throws SQLException {
-        var t = new Telemetria(rs.getLong("id"), rs.getString("tipo_operacao"), rs.getString("nome_arquivo"),
+        var t = Telemetria.de(rs.getLong("id"), rs.getString("tipo_operacao"), rs.getString("nome_arquivo"),
                 UsuarioService.utc(rs, "data_hora"), rs.getString("status"), rs.getObject("linhas_lidas", Integer.class),
                 rs.getString("mensagem"), rs.getString("enviado_por"), rs.getObject("linhas_importadas", Integer.class));
         return new Upload(t.getId(), t.getTipoOperacao(), t.getNomeArquivo(), t.getDataHora(), t.getStatus(),

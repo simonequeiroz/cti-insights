@@ -1,4 +1,6 @@
-package br.com.datapulse.ctiinsights;
+package br.com.datapulse.ctiinsights.service;
+
+import br.com.datapulse.ctiinsights.exception.*;
 
 import java.math.BigDecimal;
 import java.util.Arrays;

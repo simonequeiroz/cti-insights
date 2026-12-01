@@ -28,4 +28,32 @@ class DominioTests {
         assertThat(cliente.getConsultor()).isSameAs(consultor);
         assertThatThrownBy(() -> contrato.getServicos().clear()).isInstanceOf(UnsupportedOperationException.class);
     }
+
+    // Herança e polimorfismo: a mesma chamada resumo() muda conforme a classe filha
+    @Test void telemetriaDeSucessoEDeErro() {
+        Telemetria sucesso = Telemetria.de(1, "UPLOAD", "carteira.xlsx", Instant.EPOCH, "NORMALIZADO", 32, "", "Ana", 32);
+        Telemetria erro = Telemetria.de(2, "UPLOAD", "carteira.xlsx", Instant.EPOCH, "ERRO_ETL", 32,
+                "Não foi possível concluir o ETL.", "Ana", null);
+        Telemetria processando = Telemetria.de(3, "UPLOAD", "carteira.xlsx", Instant.EPOCH, "PROCESSANDO", 32, "", "Ana", null);
+
+        assertThat(sucesso).isInstanceOf(TelemetriaSucesso.class);
+        assertThat(erro).isInstanceOf(TelemetriaErro.class);
+        assertThat(processando.getClass()).isEqualTo(Telemetria.class);
+        assertThat(List.of(sucesso, erro, processando).stream().map(Telemetria::resumo).toList()).containsExactly(
+                "UPLOAD — NORMALIZADO — 32 cliente(s) importado(s)",
+                "UPLOAD — ERRO_ETL — Não foi possível concluir o ETL.",
+                "UPLOAD — PROCESSANDO");
+    }
+
+    // Encapsulamento com regra: o objeto não nasce com nível fora de A, B ou C
+    @Test void clienteSoAceitaNivelABC() {
+        assertThatThrownBy(() -> new Cliente(1, null, "C01", "Alfa", "Indústria", "D",
+                BigDecimal.TEN, null, "Campinas", "SP"))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("A, B ou C");
+        assertThatThrownBy(() -> new Cliente(1, null, "C01", "Alfa", "Indústria", null,
+                BigDecimal.TEN, null, "Campinas", "SP"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(new Cliente(1, null, "C01", "Alfa", "Indústria", "B",
+                BigDecimal.TEN, null, "Campinas", "SP").getNivel()).isEqualTo("B");
+    }
 }
