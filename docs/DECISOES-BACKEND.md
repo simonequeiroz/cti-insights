@@ -40,6 +40,14 @@ checagem no Vue é só para a experiência do usuário: quem decide o acesso
 
 As seis classes `Cliente`, `Consultor`, `Servico`, `Contrato`, `Insight` e `Telemetria` herdam `Entidade`. Os campos são privados e finais, com getters e listas protegidas por `List.copyOf`. O cliente se relaciona com consultor e contrato, e o contrato agrega serviços. Cada classe sobrescreve `resumo()`; o serviço usa esse contrato polimórfico para produzir os nomes de serviços, consultor e descrições de insights. Os mapeadores JDBC instanciam os objetos e os convertem nos DTOs já usados pelo Vue. Não há mudança do esquema SQL nem do formato das respostas.
 
+**Herança e polimorfismo na telemetria.** `Telemetria` é a classe mãe de `TelemetriaSucesso` (status `NORMALIZADO`) e `TelemetriaErro` (`ERRO_SCHEMA` ou `ERRO_ETL`), como no exemplo da aula 05. `Telemetria.de(...)` cria a classe certa a partir do status gravado no banco, e cada filha sobrescreve `resumo()` chamando `super.resumo()` e acrescentando o próprio detalhe (clientes importados ou motivo da falha).
+
+**Encapsulamento com regra no objeto.** O construtor de `Cliente` recusa nível fora de A, B ou C (a mesma regra do `CHECK` do banco), no lugar do `setNivel()` com validação mostrado na aula 04.
+
+**Por que os objetos não têm setters.** Os objetos de `model` são imutáveis: todos os campos são `private final`, a validação acontece no construtor e nada pode alterá-los depois. É um encapsulamento mais rígido que o do setter, porque um objeto inválido nunca chega a existir. Os dados vêm do banco já normalizados pelo ETL; para mudar um cliente, a API grava a alteração e cria um objeto novo.
+
+**Por que alguns atributos do diagrama da disciplina não existem.** Os atributos seguem as colunas reais da planilha da CTI. A planilha não traz matrícula do consultor, categoria do serviço, status do contrato nem tipo do insight; criar esses campos seria inventar dado.
+
 ## Explicação para apresentação
 
 O Controller recebe a requisição HTTP e delega ao Service; o Service valida e coordena o fluxo com JDBC/PostgreSQL e chama o ETL Python por HTTP. O SecurityFilterChain verifica sessão, CSRF e papel. Consultor e administrador podem inserir e editar clientes; só o administrador exclui; usuários aprovados consultam a carteira. Uma revisão normalizada substitui a carteira ativa e mantém as anteriores no histórico. O ETL escreve dados e estatísticas; o dashboard lê a revisão normalizada mais recente.

@@ -158,7 +158,7 @@ public class CarteiraService {
     }
 
     private static Upload mapUpload(ResultSet rs, int row) throws SQLException {
-        var t = new Telemetria(rs.getLong("id"), rs.getString("tipo_operacao"), rs.getString("nome_arquivo"),
+        var t = Telemetria.de(rs.getLong("id"), rs.getString("tipo_operacao"), rs.getString("nome_arquivo"),
                 UsuarioService.utc(rs, "data_hora"), rs.getString("status"), rs.getObject("linhas_lidas", Integer.class),
                 rs.getString("mensagem"), rs.getString("enviado_por"), rs.getObject("linhas_importadas", Integer.class));
         return new Upload(t.getId(), t.getTipoOperacao(), t.getNomeArquivo(), t.getDataHora(), t.getStatus(),
