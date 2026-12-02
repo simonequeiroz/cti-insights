@@ -1,8 +1,8 @@
 # Tarefa: continuar a reta final do CTI Insights
 
 > Arquivo de passagem de trabalho entre sessões do Claude Code (atualizado em
-> **01/12/2026, fim da tarde**). **Apague este arquivo antes do Pull Request
-> final.**
+> **02/12/2026**). **Apague este arquivo antes do Pull Request final
+> (amanhã, 03/12).**
 >
 > **Para o Claude da próxima sessão:** leia este arquivo inteiro. Comece pela
 > seção 3 ("O que falta") e pergunte à Simone por onde ela quer seguir.
@@ -73,10 +73,9 @@ Também em 30/11:
 | #46 | **CI no GitHub Actions** (`.github/workflows/ci.yml`): a cada PR e push na `main`, testa o Java (`mvnw test`), faz lint e build do Vue e confere o Python (`pip install` + `py_compile`). Sem senha nem banco. 3 de 3 jobs verdes, inclusive na `main`. |
 | #47 | **Relatório final e README** com o estado de 01/12: 5 gráficos (não 4), cards, qui-quadrado (p = 0,069) e correlação (r = 0,785), back-end em pacotes e POO, CI/CD, testes de 01/12; README com publicação "Pronto" e CI. |
 | #48 | **Papéis da equipe** iguais ao roteiro da apresentação (README, relatório seção 8, DIVISAO-DE-TAREFAS): Simone Scrum Master/líder, DevOps e QA; Thyphanny front-end. |
+| #49 | Este arquivo com o estado do fim da tarde de 01/12. |
 
 Também em 01/12:
-- **Pasta local sincronizada** com o GitHub (`feat/gestao-reta-final` e
-  `main` em `97c7b4c` no fim do dia).
 - **Comparação com as aulas de Back-end** (PDFs A01–A05 que a Simone trouxe):
   classes, três exceções, CRUD `/api/clientes`, CORS e POO já atendiam. As
   diferenças foram resolvidas no #45 e no #46. Ficaram só explicadas (seção 5):
@@ -101,14 +100,28 @@ Também em 01/12:
   já tem 256 px em telas grandes (192 px em notebooks); o print parecia maior
   por causa da escala do Windows.
 
+### O que foi feito em 02/12 (madrugada; tudo mesclado na `main`)
+
+| PR | O que mudou |
+|---|---|
+| #50 | **READMEs completos** (documentação técnica). Raiz: endereços de produção, diagrama de arquitetura (Vercel, Render, Neon) e papel de cada pasta. Front: camadas, diagrama View → Store → Service → API, árvore de `src/`. Back: stack e diferenças do roteiro (Spring Boot 4, JDBC e sessão com CSRF no lugar de JPA e JWT), pacotes, fluxo e mapa de classes. Python: rotas (`/saude`, `/docs`, `/redoc`), pipeline em Mermaid, limpeza com exemplos antes/depois, regras de descarte e estatísticas. Exemplos de limpeza conferidos rodando o `limpeza.py`; os 4 diagramas Mermaid validados. |
+| #51 | **UX e UI no README do front:** jornada do usuário (Mermaid), decisões de UX (ver antes de gravar, erros compreensíveis, prevenção de erros, estados vazios, menu por papel, responsividade, acessibilidade), cores do `@theme` com a regra 60-30-10, tipografia e componentes. Conferido no código. |
+| #52 | **Evidências refeitas:** prints 01, 02 e 08–19 contra o site publicado, sem gravar no banco (motivos: menu lateral do #44, card de papéis do #41/#43, confirmação antes da senha temporária). 03–07, 20, 24 e 25 comparados pixel a pixel: não mudaram. `evidencias.mjs` (print 17 espera a lista carregar) e `usuarios.mjs` (esperas "até acontecer": 25 de 25 em três rodadas) corrigidos. |
+| #53 | **`importacao.mjs` sem depender do histórico do banco:** inclusão, edição e exclusão simuladas completam o histórico real; aviso de tempo com o texto atual ("pode levar até 1 minuto"); resposta simulada sem o caminho da máquina. 14 de 14 em três rodadas. |
+
+Também em 02/12:
+- **Pasta local sincronizada** com o GitHub: `feat/gestao-reta-final` e
+  `main` em `97833f7` (merge do #53). A branch tinha sido apagada no GitHub
+  depois do merge e foi recriada igual à `main`.
+
 ## 3. O que falta (por prioridade)
 
 | # | Item | Situação |
 |---|---|---|
 | 1 | ~~Limpar o histórico~~ **Feito em 30/11:** com o "pode apagar" da Simone, foram apagadas as 20 importações antigas (10 "Com erro" e 10 cópias antigas da carteira). Ficou só a carteira atual (id 31, 32 clientes, 8 insights). | Script: `testes/ferramentas/limpar_historico_importacoes.py`. Na rede da escola a porta 5432 é bloqueada; nesse caso foi usado o driver HTTPS do Neon. |
 | 2 | **Pré-apresentação (01/12):** feita no fim do dia. **Perguntar à Simone o que o coordenador apontou** e tratar isso primeiro. | Simone |
-| 3 | ~~Atualizar as evidências~~ **Feito em 30/11:** prints 01–21, 24 e 25 refeitos contra o site publicado (18–20 com respostas simuladas) e README atualizado. Prints 11–13 refeitos com o histórico limpo no #40. **Desatualizados depois de 01/12:** 01 e 02 (página inicial: card de papéis do #41 e rodapé do #43), 17 e 18 (Usuários, #43), 19 (a senha temporária agora passa por uma confirmação do sistema) e **todos os prints de telas logadas** (08–10, 11–19, 24, 25), por causa do menu lateral novo (#44). **Refeitos em 02/12:** 01, 02 e 08–19, sem gravar nada no banco (18 e 19 com as partes A e B do `usuarios.mjs`, sem a parte C, que troca a senha real). 03–07, 20, 24 e 25 comparados pixel a pixel: não mudaram. Também corrigidos o `evidencias.mjs` (o 17 espera a lista carregar) e o `usuarios.mjs` (esperas fixas trocadas por "até acontecer": 25 de 25 em três rodadas). | Para refazer: `testes/navegador/evidencias.mjs` com o servidor da seção 4 na porta 5173. |
-| 4 | ~~Revisar relatório e README~~ **Feito em 01/12 (#47 e #48).** Se algo mudar até 03/12, atualizar a seção 6 (testes) do relatório. | — |
+| 3 | ~~Atualizar as evidências~~ **Feito:** prints 01–21, 24 e 25 refeitos em 30/11; 01, 02 e 08–19 refeitos de novo em 02/12 (#52) por causa das telas novas de 01/12, sem gravar no banco (18 e 19 com as partes A e B do `usuarios.mjs`, sem a parte C, que troca a senha real). Os demais conferidos pixel a pixel. **Se alguma tela mudar até 03/12, refazer o print dela.** | Para refazer: `testes/navegador/evidencias.mjs` com o servidor da seção 4 na porta 5173. |
+| 4 | ~~Revisar relatório e README~~ **Feito em 01/12 (#47 e #48); READMEs técnicos completos em 02/12 (#50 e #51).** Conferir se a seção 6 (testes) do relatório cita os resultados de 02/12 (`usuarios.mjs` 25 de 25, `importacao.mjs` 14 de 14). | — |
 | 4b | (Opcional) **Rodar os 4 testes de integração** do Java no Neon: o relatório diz "4 de 4 na última execução com banco", sem rodar depois do #45. Só a Simone tem a senha: ela roda no terminal dela (variáveis `TEST_DB_URL` **sem** `-pooler`, `TEST_DB_USER`, `TEST_DB_PASSWORD` digitada com `Read-Host -AsSecureString`) e `.\mvnw.cmd -B test`; esperado 11 testes, 0 pulados. O teste cria e apaga um esquema temporário; não toca a carteira. | Simone decidiu deixar como está em 01/12 |
 | 5 | ~~Teste `importacao.mjs`~~ **Corrigido em 02/12:** o histórico real é completado com uma inclusão, uma edição e uma exclusão simuladas (o teste não depende mais do banco), e o aviso de tempo confere o texto atual ("pode levar até 1 minuto", do `3f56539`). 14 de 14 em três rodadas. | Evidência em `evidencias/entrega-final/testes/importacao-chrome.txt`. |
 | 6 | **Contas dos integrantes:** cada um cria a conta em "Criar conta" e a Simone aprova (para mostrar aprovação e papéis ao vivo). Hoje a equipe tem só Consultores (Ricardo e Marcos) e a Simone como Administradora: **aprovar alguém como Gestor**, para os três papéis do card aparecerem na tela Usuários. Falta o usuário do GitHub do Ryan no Kanban. | — |
