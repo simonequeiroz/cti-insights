@@ -74,6 +74,8 @@ await p.getByRole('button', { name: 'Incluir cliente' }).click()
 await shot('16-novo-cliente-validacao', { full: false, espera: 600 })
 await p.getByRole('button', { name: 'Cancelar' }).click()
 
-await p.goto(B + '/usuarios'); await shot('17-usuarios')
+// Espera a lista carregar: com o Render lento, um tempo fixo pegava "Carregando usuários..."
+await p.goto(B + '/usuarios'); await p.getByText('(você)').waitFor({ timeout: 60000 })
+await shot('17-usuarios', { espera: 800 })
 
 await b.close()
