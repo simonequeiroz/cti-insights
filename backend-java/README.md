@@ -1,6 +1,157 @@
-# Backend Java do CTI Insights
+# Back-end Java do CTI Insights
 
-Spring Boot 4.1.1, Java 21, Spring Security, Validation, Jackson e JDBC. O Vue envia JSON ao Spring, o FastAPI processa a carteira e o Spring lê o resultado no PostgreSQL.
+API REST em **Spring Boot** que fica entre o site (Vue) e o serviço de dados
+(Python). O Vue envia JSON ao Spring, o Spring confere quem está pedindo e
+valida os dados, o FastAPI processa a carteira e o Spring lê o resultado no
+PostgreSQL.
+
+**API publicada (Render):** https://cti-insights-api-e2e2.onrender.com ·
+saúde em [`/api/health`](https://cti-insights-api-e2e2.onrender.com/api/health).
+No site, o front chama a API pelo mesmo endereço da Vercel (`/api/...`), que
+encaminha para o Render. As rotas estão na seção [Rotas](#rotas).
+
+> O Render gratuito "dorme" após 15 minutos sem uso: a primeira chamada pode
+> levar cerca de 1 minuto.
+
+## Stack
+
+| Item | Tecnologia | Uso |
+|---|---|---|
+| Linguagem | Java 21 | — |
+| Framework | Spring Boot 4.1.1 | Configuração automática e servidor Tomcat embutido |
+| Web | Spring Web MVC (`spring-boot-starter-webmvc`) | Controllers REST e JSON (Jackson) |
+| Segurança | Spring Security | Sessão por cookie, CSRF, papéis e senha com **BCrypt** |
+| Validação | Bean Validation (`spring-boot-starter-validation`) | `@NotBlank`, `@Size`... nos `record` de entrada |
+| Banco | Spring JDBC (`JdbcClient`) + driver PostgreSQL | SQL escrito à mão, sem ORM |
+| Chamada ao Python | `RestClient` (`spring-boot-starter-restclient`) | `POST /etl` com a chave `X-ETL-Key` |
+| Build | Maven, pelo Maven Wrapper (`mvnw`) | Não precisa instalar o Maven |
+| Deploy | Docker ([`Dockerfile`](Dockerfile)) no Render | — |
+
+**Diferenças em relação ao roteiro sugerido pela disciplina** (Spring Boot 3.5,
+JPA/Hibernate e JJWT):
+
+| Roteiro | Neste projeto | Por quê |
+|---|---|---|
+| Spring Boot 3.5 | Spring Boot **4.1.1** | Versão adotada pelo projeto. Os recursos usados (Web MVC, Security, Validation, JDBC) são os mesmos nas duas versões |
+| Spring Data JPA / Hibernate | **Spring JDBC** (`JdbcClient`) | Quem grava os dados analíticos é o Python. O Java faz poucas consultas, e com SQL explícito fica claro o que cada uma faz. As classes de `model/` são montadas a partir das linhas do banco |
+| Token JWT (JJWT) | **Sessão com cookie + CSRF** | Front e API ficam na mesma origem (a Vercel encaminha `/api` ao Render). O cookie `HttpOnly` não pode ser lido por JavaScript, e o token CSRF impede que outro site faça pedidos em nome do usuário. Bloquear alguém vale na hora, porque o papel é conferido no banco a cada requisição |
+
+## O que esta camada faz
+
+| # | Responsabilidade | Como |
+|---|---|---|
+| 1 | **Autenticação e autorização** | Cadastro (conta nasce pendente), login, logout, troca de senha e senha temporária. Cada rota exige um papel (Consultor, Gestor ou Administrador), definido em `SecurityConfig` |
+| 2 | **Validação no servidor** | `ValidadorImportacao` confere cada linha da planilha de novo: campos obrigatórios, tamanhos, nível A/B/C, faturamento, datas, códigos repetidos |
+| 3 | **Chamada ao Python** | `ClienteEtl` envia as linhas válidas ao `POST /etl` do FastAPI e espera a resposta |
+| 4 | **Leitura para as telas** | `CarteiraService` lê no banco o que o Python gravou (clientes, estatísticas e insights) e entrega ao Vue |
+
+### Regra de ouro: o Java não grava os dados analíticos
+
+O Spring grava **apenas duas tabelas**:
+
+- `usuario`: contas, papéis, situação e senha (com hash BCrypt);
+- `telemetria`: o **controle de cada envio**. Registra `ERRO_SCHEMA` quando
+  a validação recusa a planilha, cria o registro com `PROCESSANDO` antes de
+  chamar o Python e marca `ERRO_ETL` se o Python falhar. Quem marca
+  `NORMALIZADO` é o Python, ao terminar de gravar.
+
+Clientes, consultores, serviços, contratos, estatísticas e insights são
+gravados **só pelo Python**. Isso vale também para a inclusão, edição e
+exclusão de cliente pela tela: o Spring monta a nova versão da carteira e a
+envia ao `POST /etl`, como se fosse uma planilha.
+
+### Never trust the client
+
+O front valida a planilha para o usuário ver os erros na hora, mas tudo o que
+roda no navegador pode ser alterado, e qualquer pessoa pode chamar a API direto
+(pelo Thunder Client, por exemplo). Por isso o Spring **nunca confia no que
+chega**:
+
+- revalida cada linha (`ValidadorImportacao` com Bean Validation) e recusa o
+  envio com `400` se algo estiver errado;
+- confere sessão e papel em **toda** requisição (filtro `IdentidadeDaSessao`
+  em `SecurityConfig`), e não só no login;
+- exige o token CSRF em toda escrita;
+- só aceita origens explícitas no CORS (sem `*`).
+
+## Arquitetura
+
+### Pacotes
+
+Pacote base: `br.com.datapulse.ctiinsights`. Cada camada só chama a de baixo.
+
+| Pacote | Responsabilidade |
+|---|---|
+| `controller/` | Recebe as requisições HTTP e devolve JSON. Sem regra de negócio |
+| `service/` | Regras de negócio: validação, contas, carteira e chamada ao Python |
+| `repository/` | Acesso ao banco com `JdbcClient` (registro do envio em `telemetria`) |
+| `model/` | Classes de domínio (`Cliente`, `Contrato`, `Telemetria`...), montadas a partir das linhas do banco |
+| `exception/` | Erros do domínio e o tratamento centralizado (`ErrosApi`) |
+| `config/` | Segurança, CORS e criação do primeiro administrador |
+
+Os **DTOs** (formatos de entrada e saída do JSON) são `record` declarados
+dentro do service que os usa, e não num pacote `dto/` separado (veja abaixo).
+
+### Fluxo de um envio de planilha
+
+```mermaid
+sequenceDiagram
+    participant V as Vue
+    participant F as SecurityConfig<br/>(sessão + CSRF + papel)
+    participant C as CarteiraController
+    participant S as CarteiraService
+    participant Val as ValidadorImportacao
+    participant R as TelemetriaRepository
+    participant E as ClienteEtl
+    participant P as Python /etl
+    participant DB as PostgreSQL (Neon)
+    V->>F: POST /api/uploads (JSON com as linhas válidas)
+    F->>C: sessão válida e papel Consultor ou Administrador
+    C->>S: importar(pedido, usuário)
+    S->>Val: revalida cada linha
+    Val-->>S: linhas conferidas (se não: telemetria ERRO_SCHEMA e 400)
+    S->>R: grava o envio em telemetria (PROCESSANDO)
+    R->>DB: INSERT INTO telemetria
+    S->>E: processar(id, linhas)
+    E->>P: POST /etl + X-ETL-Key
+    P->>DB: grava clientes, estatísticas e insights e marca NORMALIZADO
+    P-->>E: {"ok": true}
+    E-->>S: ok
+    S-->>V: 201 com o envio (ou 502 e ERRO_ETL se o Python falhar)
+```
+
+### Decisões de projeto
+
+| Decisão | Como está no código |
+|---|---|
+| **Injeção de dependência por construtor** | Todo service, controller e repository recebe as dependências no construtor (`CarteiraService(JdbcClient jdbc, ..., ClienteEtl etl)`). Não há `@Autowired` em campo: as dependências ficam `final` e a classe pode ser testada passando outras peças |
+| **DTOs com `record`** | Entrada e saída são `record` imutáveis: `UsuarioService.Registration`, `Credentials`, `Account`; `ValidadorImportacao.Upload` e `Input` (com `@NotBlank` e `@Size`); `CarteiraService.Upload`, `Dashboard` e `Client`; `ClienteEtl.Request` e `Result` |
+| **Tratamento centralizado de erros** | `ErrosApi` (`@RestControllerAdvice`) transforma qualquer erro em JSON `{"mensagem": "...", "codigo": "..."}` com o código HTTP certo. Os services só lançam `ErrosApi.Failure` (ou as filhas `ExcelInvalidoException`, `ColunaObrigatoriaException`, `ClienteDuplicadoException`) |
+| **Senha com hash** | `BCryptPasswordEncoder`: a senha nunca é gravada em texto puro |
+| **Sessão conferida a cada pedido** | O filtro `IdentidadeDaSessao` busca o papel no banco em toda requisição. Bloquear ou mudar o papel vale na hora |
+| **Herança e polimorfismo no modelo** | `Entidade` é a classe-mãe com `id` e `resumo()`; `Telemetria` tem as filhas `TelemetriaSucesso` e `TelemetriaErro`, que sobrescrevem `resumo()` |
+
+### Mapa de classes
+
+| Classe | Pacote | O que faz |
+|---|---|---|
+| `CtiInsightsApplication` | raiz | Método `main`: liga o Spring |
+| `SecurityConfig` | `config` | Regras de acesso por rota e papel, CORS, CSRF, BCrypt e o filtro `IdentidadeDaSessao` |
+| `AdminBootstrap` | `config` | Cria o primeiro administrador a partir de `ADMIN_*` quando ainda não existe nenhum |
+| `UsuarioController` | `controller` | `/health`, `/auth/*` (csrf, login, cadastro, senha, logout) e `/usuarios` |
+| `CarteiraController` | `controller` | `/uploads`, `/clientes` e `/dashboard` |
+| `UsuarioService` | `service` | Cadastro, login, aprovação, papéis, bloqueio, troca de senha e senha temporária. Grava a tabela `usuario` |
+| `CarteiraService` | `service` | Importação, alterações na carteira e leitura de clientes, dashboard e histórico |
+| `ValidadorImportacao` | `service` | Normaliza e valida cada linha (Bean Validation + regras próprias) |
+| `ClienteEtl` | `service` | Chama o `POST /etl` do Python com `RestClient` e a chave `X-ETL-Key` |
+| `TelemetriaRepository` | `repository` | Cria o registro do envio em `telemetria` |
+| `Entidade`, `Cliente`, `Consultor`, `Contrato`, `Servico`, `Insight` | `model` | Domínio, montado a partir das consultas |
+| `Telemetria`, `TelemetriaSucesso`, `TelemetriaErro` | `model` | Registro de cada envio (sucesso ou erro) |
+| `ErrosApi` | `exception` | `@RestControllerAdvice`: erro vira JSON com o código HTTP certo |
+| `ExcelInvalidoException`, `ColunaObrigatoriaException`, `ClienteDuplicadoException` | `exception` | Erros específicos da importação |
+
+Para seguir o caminho dos dados linha a linha, veja o
+[guia de estudo](GUIA-DE-ESTUDO.md).
 
 ## Executar localmente
 
