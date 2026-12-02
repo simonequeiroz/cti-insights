@@ -9,11 +9,22 @@ const ctx = await b.newContext({ viewport:{ width:1366, height:900 }, acceptDown
 const p = await ctx.newPage(); const erros=[]; p.on('pageerror',e=>erros.push(e.message))
 await p.goto(B+'/login'); await p.locator('input[type=email]').fill(env.ADMIN_EMAIL); await p.locator('input[type=password]').fill(env.ADMIN_PASSWORD)
 await p.locator('button[type=submit]').click(); await p.waitForURL('**/dashboard')
-await p.goto(B+'/upload'); await p.waitForTimeout(1500)
+// O histórico real não tem mais alterações manuais (foram apagadas na limpeza de
+// 27/11). Para testar como a tela mostra cada tipo sem depender do banco, a
+// resposta real do GET /uploads é completada com uma inclusão, uma edição e uma
+// exclusão simuladas, mais antigas que os envios reais (que continuam primeiro).
+const manual = (id, tipoOperacao, dia) => ({ id, tipoOperacao, nomeArquivo:'Alteração manual da carteira', dataHora:`2026-11-${dia}T12:00:00Z`, status:'NORMALIZADO', linhasLidas:32, mensagem:'', enviadoPor:'Simone Queiroz', linhasImportadas:32 })
+await p.route('**/api/uploads', async r => {
+  if (r.request().method() !== 'GET') return r.fallback()
+  const real = await (await r.fetch()).json()
+  r.fulfill({ status:200, contentType:'application/json', body: JSON.stringify([...real,
+    manual(-1, 'EXCLUSAO_CLIENTE', '03'), manual(-2, 'EDICAO_CLIENTE', '02'), manual(-3, 'CRIACAO_CLIENTE', '01')]) })
+})
+await p.goto(B+'/upload'); await p.getByText('Histórico da carteira').waitFor(); await p.waitForTimeout(1500)
 // 1) histórico
 const hist = await p.locator('#historico-conteudo').innerText()
 confere('histórico com colunas novas', /Origem/.test(hist) && /Clientes na carteira/.test(hist) && /Responsável/.test(hist))
-confere('alterações manuais identificadas', /Cliente incluído/.test(hist) && /Cliente editado/.test(hist) && /Cliente excluído/.test(hist) && /Atualizada/.test(hist))
+confere('alterações manuais identificadas (simuladas)', /Cliente incluído/.test(hist) && /Cliente editado/.test(hist) && /Cliente excluído/.test(hist) && /Atualizada/.test(hist))
 confere('planilha identificada', /dados\.xlsx[\s\S]*Planilha/.test(hist))
 await p.getByRole('button',{name:/ver detalhes/}).first().click(); await p.waitForTimeout(300)
 const caixa = p.locator('#historico-conteudo p.rounded-md').first()
@@ -35,7 +46,7 @@ await p.screenshot({ path:`${out}/imp2-revisar.png`, fullPage:true })
 await p.route('**/api/uploads', async r => {
   if (r.request().method() !== 'POST') return r.fallback()
   await new Promise(s=>setTimeout(s,2500))
-  r.fulfill({ status:201, contentType:'application/json', body: JSON.stringify({ id:999, tipoOperacao:'UPLOAD', nomeArquivo:`${ARQUIVOS}/carteira-cliente.csv`, dataHora:new Date().toISOString(), status:'NORMALIZADO', linhasLidas:6, mensagem:'', enviadoPor:'Simone Queiroz', linhasImportadas:2 }) })
+  r.fulfill({ status:201, contentType:'application/json', body: JSON.stringify({ id:999, tipoOperacao:'UPLOAD', nomeArquivo:'carteira-cliente.csv', dataHora:new Date().toISOString(), status:'NORMALIZADO', linhasLidas:6, mensagem:'', enviadoPor:'Simone Queiroz', linhasImportadas:2 }) })
 })
 const revisao = (await p.locator('main').innerText()).replace(/\s+/g,' ')
 confere('"Podem ser importadas" já desconta o segmento descartado', /Podem ser importadas 2 \+1 descartado \(segmento\)/.test(revisao))
@@ -46,7 +57,9 @@ confere('carteira quase toda saindo: botão bloqueado até marcar "Entendi"', aw
 await p.getByRole('checkbox',{name:/Entendi que/}).check()
 confere('depois de marcar "Entendi", o botão libera', await botaoImportar.isEnabled())
 await botaoImportar.click(); await p.waitForTimeout(700)
-confere('aviso de tempo durante o processamento', /pode levar alguns segundos/.test(await p.locator('main').innerText()))
+// Texto atual do aviso (desde o 3f56539: "pode levar até 1 minuto", com contador)
+const processando = (await p.locator('main').innerText()).replace(/\s+/g,' ')
+confere('aviso de tempo durante o processamento', /Enviando e processando a planilha/.test(processando) && /pode levar até 1 minuto/.test(processando))
 await p.screenshot({ path:`${out}/imp2-processando.png` })
 await p.getByRole('heading',{name:/importados?/}).waitFor({ timeout: 10000 })
 const fim = (await p.locator('section[aria-labelledby=concluido-titulo]').innerText()).replace(/\s+/g,' ')
