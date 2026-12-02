@@ -4,6 +4,8 @@ Interface web do CTI Insights: o usuário importa planilhas comerciais
 (`.xlsx` / `.csv`), o sistema normaliza os dados e exibe um dashboard
 executivo e uma base de clientes detalhada.
 
+**Aplicação publicada (Vercel):** https://cti-insights-gamma.vercel.app
+
 > **Estado atual:** integrado ao back-end. Com `VITE_USE_MOCK=false`, o
 > login, o upload, o dashboard e os relatórios usam a API do Spring Boot,
 > que grava no PostgreSQL do Neon. O modo simulado (`VITE_USE_MOCK=true`)
@@ -14,7 +16,7 @@ executivo e uma base de clientes detalhada.
 
 | Item | Tecnologia |
 |---|---|
-| Framework | Vue 3 (`<script setup>`) |
+| Framework | Vue 3 (Composition API com `<script setup>`) |
 | Build / dev server | Vite |
 | Estilo | Tailwind CSS 4 |
 | Rotas | Vue Router |
@@ -23,6 +25,34 @@ executivo e uma base de clientes detalhada.
 | Chamadas à API | Axios |
 | Leitura de planilhas | SheetJS (`xlsx`) |
 | Qualidade | ESLint + Prettier |
+
+As versões de cada pacote estão no [`package.json`](package.json) e no
+[README da raiz](../README.md#tecnologias-e-versões-principais).
+
+## O que esta camada faz
+
+| Função | Onde |
+|---|---|
+| Login, cadastro, saída e troca de senha | `Login.vue`, `Cadastro.vue`, `TrocarSenha.vue` e `authStore.js` |
+| Leitura e validação da planilha `.xlsx`/`.csv` no navegador | `uploadStore.js` e `utils/etl.js` (SheetJS) |
+| Envio **só das linhas válidas** ao back-end | `uploadStore.js` → `POST /api/uploads` |
+| Dashboard com indicadores, gráficos, insights e upsell | `Dashboard.vue`, `clientesStore.js` e `components/graficos/` |
+| Consulta e manutenção da carteira (busca, filtros, inclusão, edição e exclusão) | `Relatorios.vue` e `FormularioCliente.vue` |
+| Gestão de contas (aprovar, recusar, mudar papel, bloquear, senha temporária) | `Usuarios.vue` (só Administrador) |
+
+## O front não acessa o banco
+
+O Vue **nunca** fala com o PostgreSQL. Ele não tem usuário nem senha do banco,
+e tudo o que roda no navegador pode ser lido por quem usa o site. Toda leitura
+e gravação passa pela API do Spring Boot (`/api/...`), que confere a sessão e o
+papel do usuário antes de tocar nos dados.
+
+**Por que então validar a planilha no front?** Por **usabilidade**: o usuário vê
+na hora, antes de enviar, quais linhas têm erro, em qual coluna e por quê, e
+pode corrigir a planilha sem esperar o servidor. Mas essa validação **não
+substitui** a do servidor: qualquer pessoa pode alterar o código no navegador
+ou chamar a API direto (pelo Thunder Client, por exemplo). Por isso o Spring
+valida tudo de novo, e o Python ainda descarta o que não reconhece.
 
 ## Como rodar
 
@@ -101,22 +131,90 @@ botão de limpar dados em **Clientes** (Administrador).
 
 ```
 src/
-├── main.js           # inicialização (Vue, Pinia, Router)
-├── style.css         # Tailwind + estilos globais (fundo quadriculado)
-├── router/index.js   # rotas e guarda de autenticação
+├── main.js                # inicialização (Vue, Pinia, Router)
+├── App.vue                # componente raiz (só o <RouterView>)
+├── style.css              # Tailwind + estilos globais
+├── assets/                # imagens
+├── router/index.js        # rotas e guarda de autenticação e de papel
 ├── services/
-│   └── api.js        # ÚNICO ponto de acesso a dados e sessão (mock ou API)
-├── stores/
-│   ├── authStore.js     # sessão, login, cadastro e papel do usuário
-│   ├── clientesStore.js # carteira de clientes (Dashboard e Clientes)
-│   └── uploadStore.js   # leitura, limpeza e validação da planilha; histórico
-├── utils/
-│   ├── papeis.js        # papéis (Consultor, Gestor, Administrador) e permissões
-│   ├── upsell.js        # regras de oportunidade de upsell do Dashboard
-│   └── periodo.js       # filtro por período de contratação (Dashboard e Clientes)
-├── views/            # uma por rota: Home, Login, Cadastro, UploadView, Dashboard, Relatorios, Usuarios
-└── components/       # Sidebar, CardIndicador (KPIs), etapas da importação e blocos da página inicial
+│   └── api.js             # ÚNICO ponto de acesso a dados e sessão (Axios ou modo simulado)
+├── stores/                # estado global (Pinia)
+│   ├── authStore.js       # sessão, login, cadastro e papel do usuário
+│   ├── clientesStore.js   # carteira de clientes (Dashboard e Clientes)
+│   └── uploadStore.js     # leitura, limpeza e validação da planilha; histórico
+├── utils/                 # funções puras, sem estado
+│   ├── etl.js             # lê a planilha (SheetJS), normaliza e valida cada linha
+│   ├── correcoes.js       # resume o que o tratamento corrigiu em cada campo
+│   ├── modeloPlanilha.js  # gera a planilha-modelo para download
+│   ├── estatistica.js     # quartis, histograma e dispersão (mesmo método do pandas)
+│   ├── insights.js        # primeiros insights mostrados logo após a importação
+│   ├── destaqueInsight.js # tema, ícone e número principal de cada insight do Python
+│   ├── resumoEtl.js       # apoio à prévia dos clientes (o que foi corrigido)
+│   ├── upsell.js          # regras de oportunidade de upsell
+│   ├── periodo.js         # filtro por período de contratação
+│   ├── papeis.js          # papéis (Consultor, Gestor, Administrador) e permissões
+│   ├── exportarCsv.js     # exportação CSV
+│   ├── datas.js e moeda.js # formatação de datas e de R$
+├── views/                 # uma por rota
+│   ├── Home.vue           # página inicial pública
+│   ├── Login.vue, Cadastro.vue, TrocarSenha.vue
+│   ├── UploadView.vue     # importação em etapas
+│   ├── Dashboard.vue      # indicadores, gráficos, insights e upsell
+│   ├── Relatorios.vue     # tela "Clientes"
+│   └── Usuarios.vue       # gestão de contas (Administrador)
+└── components/            # peças reutilizáveis
+    ├── Sidebar.vue, AppToast.vue, CardIndicador.vue, ListaInsights.vue,
+    │   ResumoFaturamento.vue, FormularioCliente.vue, TabelaProblemas.vue,
+    │   PreviaClientes.vue, PainelInstitucional.vue
+    ├── graficos/          # GraficoDispersao.vue e GraficoHistograma.vue
+    ├── importacao/        # PassosImportacao + uma etapa por arquivo
+    │                      # (EtapaEnviar, EtapaRevisar, EtapaConfirmar, EtapaConcluido)
+    │                      # e HistoricoEnvios.vue
+    └── Header, Hero, RevenueChart, Metrics, Architecture, CTA, Footer
+                           # blocos da página inicial
 ```
+
+## Arquitetura: View → Store → Service → API
+
+```mermaid
+flowchart LR
+    V["Telas<br/>views/*.vue"] -->|"usam"| C["Componentes<br/>components/"]
+    V -->|"leem e chamam ações"| S["Stores Pinia<br/>stores/"]
+    S -->|"funções de dados"| A["Service<br/>services/api.js (Axios)"]
+    V -.->|"leituras simples"| A
+    S -->|"regras puras"| U["utils/<br/>etl.js, upsell.js..."]
+    A -->|"HTTP /api + cookie de sessão + CSRF"| B["API Spring Boot<br/>(Render)"]
+    B --> DB[("PostgreSQL<br/>Neon")]
+    R["Vue Router<br/>router/index.js"] -.->|"confere login e papel"| S
+```
+
+- **Telas** montam a página e reagem ao usuário. Não conhecem URLs nem Axios.
+- **Stores** guardam o estado compartilhado entre telas (sessão, carteira,
+  planilha em análise) e concentram as ações que mudam esse estado.
+- **`services/api.js`** é o único arquivo que faz HTTP. Algumas telas o chamam
+  direto para leituras que não precisam ficar guardadas (por exemplo, a lista
+  de usuários), mas **nenhuma tela usa Axios ou `fetch` por conta própria**.
+- O banco fica atrás do Spring: o front só enxerga a API.
+
+## Princípios usados
+
+| Princípio | Como aparece no código |
+|---|---|
+| **Separação de responsabilidades** | Tela (visual) ≠ store (estado) ≠ service (HTTP) ≠ utils (regras puras). Trocar o modo simulado pela API real mexeu só em `api.js` |
+| **Componentização** | Cada etapa da importação é um componente (`importacao/Etapa*.vue`); gráficos, cards e tabelas reaproveitados (`CardIndicador`, `TabelaProblemas`, `AppToast`) |
+| **Estado centralizado** | Pinia: login e papel em `authStore`, carteira em `clientesStore`, planilha em análise em `uploadStore`. Dashboard e Clientes leem a mesma carteira |
+| **Regras em funções puras** | `utils/etl.js`, `upsell.js`, `estatistica.js` e `periodo.js` recebem dados e devolvem resultados, sem tocar em tela ou estado, o que facilita testar |
+| **Controle de acesso em duas camadas** | O router e as telas escondem o que o papel não pode fazer (`utils/papeis.js`); o Spring aplica as mesmas regras em cada rota |
+
+## Mapa de arquivos por domínio
+
+| Domínio | Telas | Componentes | Store | Utils | Rotas da API |
+|---|---|---|---|---|---|
+| **Acesso e contas** | `Login`, `Cadastro`, `TrocarSenha`, `Usuarios` | `PainelInstitucional`, `Sidebar`, `AppToast` | `authStore` | `papeis` | `/auth/*`, `/usuarios` |
+| **Importação da planilha** | `UploadView` | `importacao/*`, `TabelaProblemas`, `PreviaClientes` | `uploadStore` | `etl`, `correcoes`, `resumoEtl`, `modeloPlanilha`, `insights`, `datas` | `GET/POST /uploads` |
+| **Dashboard** | `Dashboard` | `CardIndicador`, `ResumoFaturamento`, `ListaInsights`, `graficos/*` | `clientesStore` | `estatistica`, `upsell`, `periodo`, `exportarCsv`, `destaqueInsight`, `moeda` | `GET /dashboard`, `GET /clientes` |
+| **Clientes (carteira)** | `Relatorios` | `FormularioCliente`, `AppToast` | `clientesStore` | `periodo`, `upsell`, `exportarCsv` | `/clientes`, `/clientes/{id}` |
+| **Página inicial** | `Home` | `Header`, `Hero`, `RevenueChart`, `Metrics`, `Architecture`, `CTA`, `Footer` | — | — | — |
 
 ## Como os dados fluem
 

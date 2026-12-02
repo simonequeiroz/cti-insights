@@ -4,8 +4,19 @@ Sistema de tratamento e análise de dados comerciais do Provedor CTI, desenvolvi
 no **Projeto Integrador II** do SENAI "Roberto Mange" (ADS, Turma B, CSTADS126N2)
 pelo grupo **Data Pulse**.
 
-**Sistema publicado:** https://cti-insights-gamma.vercel.app · como foi
-publicado: [docs/DEPLOY.md](docs/DEPLOY.md)
+## Endereços de produção
+
+| Parte | Endereço | Hospedagem |
+|---|---|---|
+| **Sistema (front-end)** | https://cti-insights-gamma.vercel.app | Vercel |
+| API Java (saúde) | https://cti-insights-api-e2e2.onrender.com/api/health | Render |
+| Serviço Python (saúde) | https://cti-insights-python.onrender.com/saude | Render |
+| Documentação da API Python | [/docs](https://cti-insights-python.onrender.com/docs) (Swagger) e [/redoc](https://cti-insights-python.onrender.com/redoc) | Render |
+| Banco de dados | PostgreSQL no Neon (região São Paulo); acesso só com usuário e senha, por SSL | Neon |
+
+Os servidores do Render no plano gratuito "dormem" após 15 minutos sem uso: a
+primeira chamada pode levar cerca de 1 minuto. Como foi publicado:
+[docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## O problema
 
@@ -23,6 +34,38 @@ oportunidades de **upsell**: clientes que podem contratar mais serviços.
 
 Fora do escopo, por orientação da professora: clientes ativos ou inativos,
 cancelamentos e churn.
+
+## Arquitetura
+
+Três serviços e um banco. Só o Spring e o Python falam com o banco; o Vue fala
+apenas com o Spring.
+
+```mermaid
+flowchart LR
+    U(("Usuário<br/>navegador"))
+    subgraph Vercel
+        F["Front-end<br/>Vue 3 + Pinia<br/>frontend-vue/"]
+    end
+    subgraph Render
+        J["API Java<br/>Spring Boot<br/>backend-java/"]
+        P["ETL Python<br/>FastAPI + pandas<br/>analytics-python/"]
+    end
+    subgraph Neon
+        DB[("PostgreSQL<br/>database/schema.sql")]
+    end
+    U -->|"HTTPS"| F
+    F -->|"/api/... (JSON, cookie de sessão + CSRF)"| J
+    J -->|"POST /etl + X-ETL-Key<br/>linhas validadas"| P
+    J -->|"lê clientes, estatísticas e insights<br/>grava usuario e telemetria"| DB
+    P -->|"grava cliente, consultor, servico,<br/>contrato, estatistica e insight"| DB
+```
+
+| Pasta | Papel |
+|---|---|
+| `frontend-vue/` | Telas, leitura e validação da planilha no navegador, dashboard e gestão de contas. **Nunca acessa o banco** |
+| `backend-java/` | Login e papéis, validação no servidor, chamada ao Python e leitura dos dados para as telas. Grava só `usuario` e `telemetria` |
+| `analytics-python/` | Limpeza, estatísticas, upsell e insights. Grava os dados analíticos no banco |
+| `database/` | Esquema do PostgreSQL (`schema.sql`) e migrações |
 
 ## Como funciona
 
