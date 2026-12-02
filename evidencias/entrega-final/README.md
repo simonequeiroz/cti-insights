@@ -51,7 +51,7 @@ a versão atual do sistema e não mudaram.
 | `h02-tempo-dashboard.txt` | H02: dashboard completo em cerca de 0,25 s (meta: até 10 s) |
 | `front-chrome.txt` | Front contra a API real: 8 de 8 |
 | `login-chrome.txt` | Tela de login: 11 de 11 |
-| `importacao-chrome.txt` | Importação: histórico, segmentos aceitos, prévia, aviso de tempo e tela final: 11 de 11 |
+| `importacao-chrome.txt` | Importação: histórico, segmentos aceitos, prévia, ciência antes de importar, aviso de tempo e tela final: 14 de 14 (02/12/2026) |
 | `planilha-professor.txt` | Planilha de aula do professor: 36 linhas lidas, 25 corrigidas sozinhas, os 4 erros intencionais recusados, 32 clientes |
 | `dashboard-chrome.txt` | Dashboard: origem dos dados, filtros, aviso nos insights, Top 10 e PDF: 10 de 10 |
 | `clientes-chrome.txt` | Tela Clientes: busca, filtros, ordenação, resumo, upsell, CSV e celular: 21 de 21 |
