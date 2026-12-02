@@ -54,6 +54,90 @@ substitui** a do servidor: qualquer pessoa pode alterar o código no navegador
 ou chamar a API direto (pelo Thunder Client, por exemplo). Por isso o Spring
 valida tudo de novo, e o Python ainda descarta o que não reconhece.
 
+## Experiência do usuário (UX)
+
+### Jornada
+
+```mermaid
+flowchart LR
+    A["Criar conta"] --> B["Aprovação pelo<br/>Administrador"]
+    B --> C["Login"]
+    C --> D["Importar:<br/>Enviar"]
+    D --> E["Revisar<br/>erros e correções"]
+    E -->|"corrige a planilha"| D
+    E --> F["Confirmar<br/>o que muda na carteira"]
+    F --> G["Concluído"]
+    G --> H["Dashboard"]
+    H --> I["Clientes"]
+```
+
+O caminho principal é **enviar → revisar → confirmar**: nada é gravado antes
+de o usuário ver o resultado da validação e confirmar.
+
+### Decisões de UX
+
+| Princípio | Como aparece na interface |
+|---|---|
+| **Ver antes de gravar** | A importação tem quatro etapas visíveis (`PassosImportacao`). A planilha é lida e validada no navegador, e só vai ao servidor na etapa **Confirmar** |
+| **Erros compreensíveis** | Cada problema mostra a linha do Excel, a coluna e o motivo em português (`TabelaProblemas`). As linhas com erro podem ser baixadas para correção, e o botão **Baixar modelo** entrega a planilha no formato certo |
+| **Prevenção de erros** | A etapa Confirmar avisa quais clientes da carteira atual não estão na planilha nova e vão sair. Excluir um cliente pede confirmação |
+| **Visibilidade do estado** | Mensagens de andamento ("Enviando e processando a planilha…"), avisos de sucesso ou erro (`AppToast`) e o histórico de envios com o status de cada um |
+| **Estados vazios orientados** | Sem dados, o Dashboard explica o que falta ("Nenhum dado importado ainda") e leva para **Importar**; com filtros sem resultado, sugere alterar os filtros |
+| **Menu de acordo com o papel** | A `Sidebar` mostra só o que o papel pode usar (`utils/papeis.js`). Quem abre pelo endereço uma tela proibida volta ao Dashboard com um aviso |
+| **Continuidade** | Sessão expirada leva ao login e, depois de entrar, de volta à tela em que o usuário estava |
+| **Responsividade** | No celular, o menu lateral vira um menu hambúrguer, e as tabelas largas ganham rolagem horizontal |
+| **Acessibilidade** | `aria-label` em botões só com ícone, `role="alert"` e `role="status"` nas mensagens, `aria-invalid` nos campos com erro do Cadastro, textos só para leitor de tela (`sr-only`) e cores de texto com contraste adequado |
+| **Linguagem simples** | Toda a interface em português, sem termos técnicos (por exemplo, "Fora do padrão" em vez de "outlier") |
+
+## Interface (UI)
+
+O visual segue os protótipos do Figma ([`03_Prototipos_UX_UI/`](../03_Prototipos_UX_UI/link-figma.md)).
+
+### Cores
+
+Definidas uma única vez em [`src/style.css`](src/style.css), com o `@theme` do
+Tailwind 4. Cada cor vira uma classe pronta (`bg-cti-azul`, `text-cti-grafite`...).
+A distribuição segue a regra **60-30-10**: fundos claros (60%), textos e menus
+em grafite (30%), azul e laranja nos destaques e botões (10%).
+
+| Token | Cor | Uso |
+|---|---|---|
+| `cti-azul` | `#006EB7` | Cor principal: botões, links e gráficos |
+| `cti-azul-escuro` | `#03558C` | Azul ao passar o mouse |
+| `cti-laranja` | `#FF8F00` | Destaques, alertas e o ponto da logo |
+| `cti-laranja-escuro` | `#E68100` | Laranja ao passar o mouse |
+| `cti-laranja-texto` | `#A85700` | Laranja para **texto** (o `#FF8F00` não tem contraste suficiente sobre fundo claro) |
+| `cti-grafite` | `#292A2F` | Títulos e textos principais |
+| `cti-cinza` | `#4A5D66` | Textos secundários |
+| `cti-linha` | `#CDDADF` | Bordas e a grade de fundo |
+| `cti-fundo` | `#FAFAF7` | Fundo claro |
+| `cti-marinho` | `#0B2545` | Painel institucional do Login e do Cadastro |
+
+### Tipografia
+
+Fontes carregadas do Google Fonts no [`index.html`](index.html):
+
+| Fonte | Uso |
+|---|---|
+| **Space Grotesk** | Títulos, logo, menu lateral e página inicial |
+| **Inter** | Textos das telas públicas (página inicial, Login e Cadastro) |
+| **IBM Plex Mono** | Números, códigos e tabelas técnicas (revisão da importação, prévia de clientes, usuários) |
+| Arial | Fonte padrão das demais telas (`body` em `style.css`) |
+
+### Componentes visuais
+
+| Componente | Função |
+|---|---|
+| `Sidebar` | Menu lateral com logo, itens por papel e o usuário logado; vira menu hambúrguer no celular |
+| `CardIndicador` | Cartão de KPI (clientes, faturamento, média...) |
+| `ResumoFaturamento` | Cards com menor e maior faturamento, cliente típico, metade do meio e clientes fora do padrão |
+| `ListaInsights` | Insights em cards, com o insight principal em destaque |
+| `graficos/GraficoDispersao`, `GraficoHistograma` | Gráficos de estatística do faturamento |
+| `PassosImportacao` | Indicador das quatro etapas da importação |
+| `TabelaProblemas`, `PreviaClientes` | Erros por linha e prévia do que será importado |
+| `FormularioCliente` | Janela de inclusão e edição de cliente |
+| `AppToast` | Aviso rápido de sucesso ou erro |
+
 ## Como rodar
 
 Pré-requisito: Node.js recente (20.19+ ou 22.12+) e npm.
