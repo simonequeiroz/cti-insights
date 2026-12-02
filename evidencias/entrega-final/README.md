@@ -7,6 +7,11 @@ Kanban, 22 e 23), no Chrome, contra o sistema publicado, com **dados
 fictícios**: a carteira é a planilha de aula do professor (`dados.xlsx`, 32
 clientes). Desktop em 1366 px e celular em 390 px.
 
+Em **02/12/2026** foram refeitos os prints 01, 02 e de 08 a 19, por causa do
+menu lateral novo, do card de papéis na página inicial e em Usuários e da
+confirmação antes de gerar a senha temporária. Os demais foram comparados com
+a versão atual do sistema e não mudaram.
+
 ## Telas
 
 | Arquivo | O que mostra |
@@ -27,9 +32,9 @@ clientes). Desktop em 1366 px e celular em 390 px.
 | `14-clientes.png` | Clientes: busca, filtros, resumo com faturamento, selo de upsell e ações por cliente |
 | `15-editar-cliente.png` | Formulário de edição de cliente |
 | `16-novo-cliente-validacao.png` | Validação do formulário de novo cliente |
-| `17-usuarios.png` | Usuários (só administrador), com a conta real |
+| `17-usuarios.png` | Usuários (só administrador), com as contas reais da equipe e o card "O que cada papel faz" |
 | `18-usuarios-acoes.png` | Usuários com cadastros simulados: aprovar, recusar, mudar papel, redefinir senha (só para quem esqueceu) e bloquear |
-| `19-senha-temporaria.png` | Senha temporária gerada (simulada), mostrada uma única vez |
+| `19-senha-temporaria.png` | Senha temporária gerada (simulada) depois da confirmação do sistema, mostrada uma única vez |
 | `20-troca-obrigatoria.png` | "Defina sua nova senha": quem entra com senha temporária define uma senha pessoal antes de continuar |
 | `21-cadastro-validacao.png` | Cadastro no celular: erro embaixo de cada campo |
 | `22-kanban.png` | Kanban no GitHub Projects: Backlog, A Fazer, Em Andamento e Concluído |
