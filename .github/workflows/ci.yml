@@ -29,7 +29,9 @@ jobs:
       - name: Compilar e rodar os testes
         run: |
           chmod +x mvnw
-          ./mvnw -B test
+          ./mvnw -B clean test
+      - name: Gerar o artefato (.jar)
+        run: ./mvnw -B package -DskipTests
 
   frontend-vue:
     name: Front-end (lint + build)

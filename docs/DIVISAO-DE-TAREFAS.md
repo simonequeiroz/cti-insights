@@ -1,29 +1,16 @@
-# Divisão de tarefas e Kanban
+# Divisão de tarefas
 
 **Projeto:** Sistema CTI Insights · **Grupo:** Data Pulse · **Turma:** ADS B (CSTADS126N2)
 
-**Quadro Kanban (público):** https://github.com/users/simonequeiroz/projects/1
-
-O quadro fica no **GitHub Projects**, ligado ao repositório, como sugere o
-plano de ensino (seção 1.3.7). Ele tem as quatro colunas pedidas:
-
-| Coluna | Significado |
-|---|---|
-| **Backlog** | Tudo o que ainda pode ser feito (melhorias futuras) |
-| **A Fazer** | Planejado para a sprint atual |
-| **Em Andamento** | Sendo feito agora |
-| **Concluído** | Entregue e funcionando |
-
-Cada tarefa tem **responsável, área, sprint e prazo**. Há duas visões:
-- **Kanban:** as colunas;
-- **Por responsável e prazo:** uma tabela para filtrar por pessoa, área ou sprint.
+As tarefas foram divididas por área, cada uma com responsável e prazo. O
+andamento foi acompanhado pelos Pull Requests e commits do repositório.
 
 ## Papéis do grupo
 
 | Papel | Quem | O que faz |
 |---|---|---|
 | **Product Owner** | Simone Queiroz Batista | Representa a "voz da CTI" e prioriza o que traz mais valor ao problema do cliente |
-| **Scrum Master** | Simone Queiroz Batista | Organiza o trabalho, mantém o quadro atualizado e remove impedimentos |
+| **Scrum Master** | Simone Queiroz Batista | Organiza o trabalho, acompanha os prazos e remove impedimentos |
 | **Time de desenvolvimento** | Todos os integrantes | Cada um responde por uma disciplina (tabela abaixo) |
 
 ## Responsabilidades por área
@@ -60,7 +47,6 @@ Cada tarefa tem **responsável, área, sprint e prazo**. Há duas visões:
 | Apresentação final | Todos | 10/12 |
 
 **Combinado da equipe:** tarefa sem andamento até o prazo é assumida pela
-Gestão, para não atrasar a entrega. O quadro é a fonte oficial e mostra a
-situação atualizada. A contribuição de cada integrante está no
+Gestão, para não atrasar a entrega. A contribuição de cada integrante está no
 [relatório final](RELATORIO-FINAL.md), seção 8, e no histórico de Pull
 Requests e commits do repositório.
