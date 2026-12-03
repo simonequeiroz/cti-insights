@@ -1,14 +1,15 @@
 # Instruções para o Claude Code neste projeto
 
-**Ao abrir o projeto, leia primeiro [CONTINUAR.md](CONTINUAR.md):** estado
-atual, pendências por prioridade, prazos e como montar o ambiente.
+**Se existir o arquivo `CONTINUAR.md` na raiz, leia-o primeiro:** estado
+atual, pendências por prioridade, prazos e como montar o ambiente. Ele é
+apagado na entrega final; sem ele, comece pelo [README.md](README.md).
 
 ## Regras do projeto
 
 - Escreva em **português** (código, comentários, commits e respostas).
 - **Nunca commite na `main`.** Cada integrante trabalha na sua branch, e a
-  integração é por Pull Request. A branch atual é `feat/banco-neon-config`. O
-  PR dela fica para o final.
+  integração é por Pull Request. A branch de trabalho da reta final é
+  `feat/gestao-reta-final`.
 - **Nunca commite `.env`** nem escreva senhas em arquivos versionados
   (`application.properties`, README, URL de conexão). O repositório é
   público. Não mostre senhas na saída.

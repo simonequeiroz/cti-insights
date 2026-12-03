@@ -22,9 +22,9 @@ professora orientou que o projeto não trata isso.
  Vue + Pinia ─────────── 2. lê, valida e mostra os erros; o usuário confirma
    │ 3. Axios: POST /api/uploads  (JSON só com as linhas válidas)
    ▼
- Spring Boot ─────────── 4. DTO + @Valid revalida; Service padroniza e confere duplicados
+ Spring Boot ─────────── 4. ValidadorImportacao revalida e confere duplicados
    │                      5. grava o envio na tabela telemetria (PROCESSANDO)
-   │ 6. PythonEtlService: POST /etl  { telemetriaId, recebidas, linhas }
+   │ 6. ClienteEtl: POST /etl  { telemetriaId, recebidas, linhas }
    ▼
  Python (FastAPI) ────── 7. limpa (pandas), calcula as estatísticas e o upsell,
    │                         escreve as frases e grava tudo no banco
@@ -39,7 +39,7 @@ professora orientou que o projeto não trata isso.
 
 | Parte | Faz | **Não** faz |
 |---|---|---|
-| **Vue + Pinia** (front) | Lê a planilha, valida cada linha, mostra os erros antes de enviar, envia as linhas válidas, desenha gráficos e tabelas com o que o back-end devolve, mostra a cada papel só as telas e botões que ele pode usar | Não calcula estatísticas nem upsell; não grava dados; não acessa o banco |
+| **Vue + Pinia** (front) | Lê a planilha, valida cada linha, mostra os erros antes de enviar, envia as linhas válidas, desenha gráficos e tabelas com o que o back-end devolve, mostra a cada papel só as telas e botões que ele pode usar | Não calcula os números oficiais (estatísticas, insights e upsell vêm do Python); com filtro, só recalcula na tela os números da seleção (seção 6); não grava dados; não acessa o banco |
 | **Spring Boot** (Java) | Login e papéis, revalida os dados (DTO + Service), grava cada envio, chama o Python, entrega os dados ao front (`/api/...`), aplica as permissões de cada papel em cada rota | Não calcula estatísticas; não confia só na validação do front |
 | **Python** (pandas + FastAPI) | Padroniza (ex.: `IND.` → `Indústria`), calcula média, mediana, desvio, agrupamentos e **oportunidades de upsell**, escreve as frases e grava o resultado | Não lê a planilha; não valida campo a campo de novo; não fala com o front |
 | **PostgreSQL** (Neon) | Guarda os dados tratados, o histórico de envios e os resultados | Não tem regra de negócio, só as regras de integridade (`CHECK`, chaves) |
@@ -70,28 +70,31 @@ planilha, e os envios anteriores continuam guardados no histórico.
 
 ## 5. Situação da integração
 
-O modo API do Vue envia os lotes ao Spring e consulta o histórico, a carteira
-e os indicadores persistidos. O Spring valida as linhas, aplica os papéis
-e envia os lotes ao FastAPI. O esquema compartilhado e o fluxo foram
-verificados com PostgreSQL local. A configuração do banco e dos serviços
-compartilhados segue o [guia do backend](../backend-java/README.md).
+**Concluída e publicada.** O Vue está na Vercel, o Spring Boot e o FastAPI no
+Render, e o PostgreSQL no Neon; os endereços estão no
+[README](../README.md). O GitHub Actions testa Java, Vue e Python a cada Pull
+Request, e a Vercel e o Render publicam depois do merge na `main`. A
+configuração do banco e dos serviços segue o
+[guia do backend](../backend-java/README.md).
 
-## 6. O que pode ser apontado como erro na apresentação
+## 6. Pontos que a banca pode questionar
 
-1. **O front calculando estatísticas e upsell.** Pelo fluxo, quem calcula é o
-   Python. O front só desenha.
-2. **Dados guardados no navegador** (`localStorage`). Pelo fluxo, os dados
-   passam pelo Spring e ficam no banco.
-3. **Login de demonstração:** o link "Entrar com a conta de demonstração" só existe no modo simulado e some quando o back-end for ligado.
-4. **Login sem back-end.** As permissões precisam valer no Spring, não só
-   escondendo botões no front.
-
-## 7. Ordem de trabalho
-
-1. Banco: `schema.sql` no Neon (Ryan), seguindo `database/README.md`.
-2. Python: gravar no modelo do banco e calcular o upsell (feito).
-3. Java: login, `POST /api/uploads` (DTO + Service), `PythonEtlService`,
-   `GET /api/dashboard`, `GET /api/uploads` e `GET /api/clientes`.
-4. Front: enviar ao Spring com Axios e desenhar o
-   Dashboard com o que o back-end devolve.
-5. Ensaio da apresentação, seguindo os passos 1 a 9 da seção 2.
+1. **"O front calcula estatísticas?"** Os números oficiais (estatísticas,
+   insights e upsell) são calculados no Python e gravados no banco. Quando o
+   usuário aplica um filtro de segmento, nível ou período, o Dashboard
+   recalcula na tela só os números da seleção, pelo mesmo método do Python
+   (quartis lineares, regra de 1,5 × a distância entre o 1º e o 3º quartil e
+   correlação de Pearson), sem gravar nada. As frases continuam as do Python.
+   O cálculo está em `frontend-vue/src/utils/estatistica.js`, e
+   `testes/navegador/estatistica.mjs` confere que os números batem.
+2. **"Os dados ficam no navegador?"** Não. A carteira passa pelo Spring e fica
+   no banco. No navegador ficam só dados de exibição da sessão (e-mail, nome e
+   papel). Quem vale é o cookie de sessão `HttpOnly`, conferido pelo Spring a
+   cada pedido.
+3. **"E o login de demonstração?"** O link "Entrar com a conta de
+   demonstração" e os dados no `localStorage` só existem no modo simulado
+   (`VITE_USE_MOCK=true`), usado para testar as telas sem servidor. O site
+   publicado usa o back-end.
+4. **"As permissões são só visuais?"** Não. Além de esconder telas e botões, o
+   Spring confere o papel em cada rota (`SecurityConfig.java`): por exemplo,
+   só o administrador exclui clientes e aprova acessos.
