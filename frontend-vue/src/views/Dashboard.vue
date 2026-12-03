@@ -1232,7 +1232,8 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
 
         <ListaInsights :insights="insights" class="mt-5" />
 
-        <!-- OPORTUNIDADES DE UPSELL: regras em utils/upsell.js -->
+        <!-- OPORTUNIDADES DE UPSELL: calculadas no Python (analytics-python/upsell.py);
+             utils/upsell.js só é usado no modo simulado -->
 
         <div
           v-if="upsell.segmentoPotencial || upsell.oportunidades.length"

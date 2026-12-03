@@ -127,11 +127,11 @@ com a ponte que ligaria máquinas ao sistema, está em
 | Inclusão, edição e exclusão de cliente com recálculo do dashboard | 11 de 11 |
 | H01: 100 registros com erros propositais (`analytics-python/teste_h01.py`) | 94 de 94 grafias previstas padronizadas |
 | Planilha de aula do professor (`dados.xlsx`, 36 linhas com erros intencionais) | 25 linhas corrigidas sozinhas, os 4 erros intencionais recusados com o motivo, 32 clientes importados |
-| Importação: histórico, prévia, aviso de tempo e tela final | 11 de 11 |
+| Importação: histórico, prévia, aviso de tempo e tela final | 14 de 14 (02/12) |
 | Back-end, testes de unidade (`mvnw test`; também roda no CI a cada PR) | 7 de 7 (01/12) |
 | Back-end, suíte de integração no Neon (4 testes, num schema temporário) | 4 de 4 na última execução com banco de teste |
 | CI no GitHub Actions: Java, Vue (lint e build) e Python | 3 de 3 jobs aprovados (01/12) |
-| Usuários: bloquear, mudar papel, senha temporária e troca obrigatória | 28 de 28 |
+| Usuários: bloquear, mudar papel, senha temporária e troca obrigatória | 28 de 28 (26/11, incluindo a troca real de senha, desfeita no fim); depois da tela nova de 01/12, 25 de 25 nas partes simuladas em três rodadas (02/12) |
 | Front (`npm run lint` e `npm run build`) | Sem erros |
 | Dashboard no site publicado, só leitura (`dashboard.mjs`) | 10 de 10 (01/12) |
 | Menu lateral no computador, tablet e celular (`menu-lateral.mjs`) | 14 de 14 (01/12) |
