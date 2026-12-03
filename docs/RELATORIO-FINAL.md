@@ -96,7 +96,7 @@ testar com a carteira verdadeira da CTI.
 | **Ciência de Dados** | pandas e SciPy. Padronização, média, mediana, desvio padrão, quartis e coeficiente de variação por segmento e nível, curva ABC, upsell e insights em texto. Testes estatísticos com valor-p: correlação de Pearson e Spearman entre faturamento e número de serviços (na carteira de 32 clientes, r = 0,785 e p < 0,001), e qui-quadrado de independência entre segmento e nível (p = 0,069: não dá para afirmar que o nível depende do segmento, e a amostra é pequena). As frases nunca são mais conclusivas que os dados: com p ≥ 0,05, dizem que não foi identificada relação significativa e que isso não prova que ela não exista. |
 | **Computação em Nuvem** | Banco PostgreSQL no Neon (plano gratuito), conexão com SSL e credenciais em variáveis de ambiente. Front publicado na Vercel; Spring (em contêiner Docker) e Python publicados no Render. A Vercel repassa o `/api` para o Spring, o que mantém o login por cookie de sessão no mesmo domínio. CI/CD: a cada Pull Request, o GitHub Actions compila e testa o Java, faz o lint e o build do Vue e confere o Python; depois do merge na `main`, a Vercel e o Render publicam sozinhos. Passo a passo e problemas resolvidos em [DEPLOY.md](DEPLOY.md). |
 | **Automação Industrial** | Comparação entre HTTP/REST e Modbus, planilha como coleta de dados e dashboard como monitoramento, em [AUTOMACAO-INDUSTRIAL.md](AUTOMACAO-INDUSTRIAL.md). Resumo na seção 5. |
-| **Relações Humanas e Cidadania** | Divisão de tarefas com prazos e responsáveis num [Kanban público](https://github.com/users/simonequeiroz/projects/1) (papéis e sprints em [DIVISAO-DE-TAREFAS.md](DIVISAO-DE-TAREFAS.md)), trabalho em branches com Pull Request e registro de confidencialidade e LGPD em [CONFIDENCIALIDADE-E-LGPD.md](CONFIDENCIALIDADE-E-LGPD.md). |
+| **Relações Humanas e Cidadania** | Divisão de tarefas por área, com prazos e responsáveis (papéis e sprints em [DIVISAO-DE-TAREFAS.md](DIVISAO-DE-TAREFAS.md)), trabalho em branches com Pull Request e registro de confidencialidade e LGPD em [CONFIDENCIALIDADE-E-LGPD.md](CONFIDENCIALIDADE-E-LGPD.md). |
 
 ## 5. Automação Industrial: o que se aplica e o que não se aplica
 
@@ -184,7 +184,7 @@ Os prints e a saída dos testes estão em [`evidencias/entrega-final/`](../evide
 
 | Integrante | Área | Principais contribuições |
 |---|---|---|
-| Simone Queiroz Batista | Scrum Master e líder do projeto; DevOps e QA | Organização do repositório, das sprints e do Kanban, revisão e integração dos Pull Requests, publicação na nuvem (deploy) e integração contínua (CI), telas de importação e cadastro no Vue, ajustes de experiência nas telas na reta final, testes de ponta a ponta, documentação e entrega final. |
+| Simone Queiroz Batista | Scrum Master e líder do projeto; DevOps e QA | Organização do repositório e das sprints, revisão e integração dos Pull Requests, publicação na nuvem (deploy) e integração contínua (CI), telas de importação e cadastro no Vue, ajustes de experiência nas telas na reta final, testes de ponta a ponta, documentação e entrega final. |
 | Ricardo Justino Jairi Silvestre | Back-end | API Spring Boot, autenticação e papéis, CRUD de clientes, integração JDBC com o banco e chamada ao ETL em Python. |
 | Thyphanny Katherine Silva Franca | Front-end | Criação do projeto Vue, Home, dashboard e identidade visual. |
 | Miguel Herculano Viana | Ciência de Dados | ETL em pandas, planilha de correção, linhas rejeitadas e testes do tratamento. |

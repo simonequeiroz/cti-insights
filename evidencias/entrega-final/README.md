@@ -2,8 +2,7 @@
 
 Prints e resultados de testes do CTI Insights rodando de ponta a ponta:
 Vue 3, Spring Boot, Python (FastAPI e pandas) e PostgreSQL no Neon.
-Os prints foram tirados em 26/11/2026 e refeitos em 30/11/2026 (exceto o
-Kanban, 22 e 23), no Chrome, contra o sistema publicado, com **dados
+Os prints foram tirados em 26/11/2026 e refeitos em 30/11/2026, no Chrome, contra o sistema publicado, com **dados
 fictícios**: a carteira é a planilha de aula do professor (`dados.xlsx`, 32
 clientes). Desktop em 1366 px e celular em 390 px.
 
@@ -37,8 +36,6 @@ a versão atual do sistema e não mudaram.
 | `19-senha-temporaria.png` | Senha temporária gerada (simulada) depois da confirmação do sistema, mostrada uma única vez |
 | `20-troca-obrigatoria.png` | "Defina sua nova senha": quem entra com senha temporária define uma senha pessoal antes de continuar |
 | `21-cadastro-validacao.png` | Cadastro no celular: erro embaixo de cada campo |
-| `22-kanban.png` | Kanban no GitHub Projects: Backlog, A Fazer, Em Andamento e Concluído |
-| `23-kanban-tabela.png` | Kanban em tabela: responsável, prazo, área e sprint de cada tarefa |
 | `24-estatistica-graficos.png` | Dashboard: dispersão (com r de Pearson e p-valor), histograma e resumo do faturamento em cards (menor, cliente típico, metade do meio, maior e fora do padrão) |
 | `25-estatistica-celular.png` | A mesma seção no celular, sem rolagem lateral |
 

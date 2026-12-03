@@ -1,5 +1,7 @@
 # CTI Insights
 
+[![CI](https://github.com/simonequeiroz/cti-insights/actions/workflows/ci.yml/badge.svg)](https://github.com/simonequeiroz/cti-insights/actions/workflows/ci.yml)
+
 Sistema de tratamento e análise de dados comerciais do Provedor CTI, desenvolvido
 no **Projeto Integrador II** do SENAI "Roberto Mange" (ADS, Turma B, CSTADS126N2)
 pelo grupo **Data Pulse**.
@@ -328,7 +330,7 @@ por Pull Request. O histórico está em
 - **Confidencialidade e LGPD:** [docs/CONFIDENCIALIDADE-E-LGPD.md](docs/CONFIDENCIALIDADE-E-LGPD.md)
 - **Automação Industrial (HTTP/REST × Modbus):** [docs/AUTOMACAO-INDUSTRIAL.md](docs/AUTOMACAO-INDUSTRIAL.md)
 - **Guia de acesso (login, cadastro, papéis e gestão de usuários):** [docs/GUIA-DE-ACESSO.md](docs/GUIA-DE-ACESSO.md)
-- **Kanban e divisão de tarefas:** [quadro no GitHub Projects](https://github.com/users/simonequeiroz/projects/1) e [docs/DIVISAO-DE-TAREFAS.md](docs/DIVISAO-DE-TAREFAS.md)
+- **Divisão de tarefas:** [docs/DIVISAO-DE-TAREFAS.md](docs/DIVISAO-DE-TAREFAS.md)
 - Fluxo do sistema: [docs/FLUXO-DO-SISTEMA.md](docs/FLUXO-DO-SISTEMA.md)
 - Front-End e formato da planilha: [frontend-vue/README.md](frontend-vue/README.md)
 - Contrato da API: [frontend-vue/API-CONTRATO.md](frontend-vue/API-CONTRATO.md)
