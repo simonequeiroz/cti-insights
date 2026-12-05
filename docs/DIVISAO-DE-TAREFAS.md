@@ -48,5 +48,5 @@ andamento foi acompanhado pelos Pull Requests e commits do repositório.
 
 **Combinado da equipe:** tarefa sem andamento até o prazo é assumida pela
 Gestão, para não atrasar a entrega. A contribuição de cada integrante está no
-[relatório final](RELATORIO-FINAL.md), seção 8, e no histórico de Pull
+[relatório final](RELATORIO-FINAL.md), seção 9, e no histórico de Pull
 Requests e commits do repositório.

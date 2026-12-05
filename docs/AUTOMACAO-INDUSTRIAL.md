@@ -181,7 +181,7 @@ fazem parte** do CTI Insights:
 
 O motivo: o projeto trata **dados comerciais em planilha**, não sinais físicos
 de uma planta industrial. O mesmo registro está no
-[relatório final](RELATORIO-FINAL.md), seção 5.
+[relatório final](RELATORIO-FINAL.md), seção 6.
 
 ## 10. Perguntas que a banca pode fazer
 

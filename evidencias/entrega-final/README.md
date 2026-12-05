@@ -54,7 +54,7 @@ a versão atual do sistema e não mudaram.
 | `clientes-chrome.txt` | Tela Clientes: busca, filtros, ordenação, resumo, upsell, CSV e celular: 21 de 21 |
 | `cadastro-chrome.txt` | Cadastro: papéis, erros por campo, e-mail, tela final e retorno seguro: 14 de 14 |
 | `usuarios-chrome.txt` | Usuários e troca de senha: 28 de 28 |
-| `backend-mvn-test.txt` | Back-end: 9 de 9, incluindo bloqueio, troca de papel, senha temporária, exceções próprias e classes de domínio |
+| `backend-mvn-test.txt` | Back-end: 11 de 11 (04/12): 7 de unidade (validação da planilha e classes de domínio) e 4 de integração (login, papéis, bloqueio, troca de papel, senha temporária e CRUD) |
 | `menu-lateral-chrome.txt` | Menu lateral: fixo ao rolar, tablet e hambúrguer do celular: 14 de 14 |
 | `edicao-cliente-chrome.txt` | Inclusão, edição e exclusão de cliente com recálculo do dashboard: 11 de 11 |
 | `front-lint-build.txt` | `npm run lint` sem erros e `npm run build` concluído |
