@@ -322,7 +322,7 @@ por Pull Request. O histórico está em
 | Etapa | Tag |
 |---|---|
 | Sprint 2 | `sprint-2` (02/10/2026) |
-| Entrega final | a criar em 03/12/2026 |
+| Entrega final | `entrega-final` (03/12/2026) |
 
 ## Documentação
 

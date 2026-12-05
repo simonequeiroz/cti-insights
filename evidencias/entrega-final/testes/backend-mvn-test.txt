@@ -1,14 +1,17 @@
-# Back-end: ./mvnw test (27/11/2026), com a suíte de integração num esquema temporário do Neon
+# Back-end: ./mvnw test (04/12/2026), com a suíte de integração num esquema temporário de um PostgreSQL 17 local (Docker)
+# Os 7 testes de unidade rodam sem banco e também no CI a cada Pull Request; os 4 de integração exigem TEST_DB_URL.
 suite br.com.datapulse.ctiinsights.ApiIntegrationTests: 4 testes
   [OK] readsOnlyNormalizedPortfolioAndPreservesHistoryOnFailedUploadAndCrud
   [OK] administratorChangesRoleBlocksAccessAndIssuesTemporaryPassword
   [OK] enforcesAuthenticationApprovalAndRoles
   [OK] corsAllowsOnlyConfiguredOrigin
-suite br.com.datapulse.ctiinsights.DominioTests: 1 testes
+suite br.com.datapulse.ctiinsights.DominioTests: 3 testes
   [OK] encapsulamentoComposicaoEPolimorfismo
-suite br.com.datapulse.ctiinsights.ValidadorImportacaoTests: 4 testes
+  [OK] telemetriaDeSucessoEDeErro
+  [OK] clienteSoAceitaNivelABC
+suite br.com.datapulse.ctiinsights.service.ValidadorImportacaoTests: 4 testes
   [OK] normalizesBrazilianFormattingAndOptionalUf
   [OK] rejectsNegativeOrOverflowingMoneyInvalidDateUfAndServices
   [OK] rejectsDuplicateOrMissingRows
   [OK] distinguishesInvalidExcelAndMissingColumn
-Resumo: 9 testes, 0 falhas, 0 erros
+Resumo: 11 testes, 0 falhas, 0 erros

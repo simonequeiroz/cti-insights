@@ -1,5 +1,8 @@
 # Passada geral antes da entrega (26/11/2026), com tudo rodando contra o Neon
 
+# Rodadas posteriores (números atuais): back-end 11 de 11 (04/12, backend-mvn-test.txt)
+# e importação 14 de 14 (02/12, importacao-chrome.txt). Esta passada registra o estado de 26/11.
+
 Back-end  ./mvnw test (integração no Neon)          6 de 6
 Python    teste_h01.py (100 registros com erros)     H01 confirmada
 Python    testar_conexao.py                          conectou
