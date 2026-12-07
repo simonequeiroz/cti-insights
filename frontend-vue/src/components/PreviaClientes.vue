@@ -96,8 +96,8 @@ const formatarData = iso => {
       v-else
       class="overflow-x-auto"
     >
-      <!-- Também no computador: a tela tem largura fixa e a coluna Serviços fica à direita -->
-      <p class="sticky left-0 px-4 py-2 text-xs text-gray-500" aria-hidden="true">Role para o lado para ver todas as colunas →</p>
+      <!-- Em telas menores a tabela rola para o lado; no monitor grande ela cabe inteira -->
+      <p class="sticky left-0 px-4 py-2 text-xs text-gray-500 xl:hidden" aria-hidden="true">Role para o lado para ver todas as colunas →</p>
       <table class="w-full min-w-[960px] text-left text-sm">
         <thead class="bg-gray-50">
           <tr>

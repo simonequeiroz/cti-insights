@@ -81,7 +81,7 @@ const novaImportacao = () => {
     <Sidebar />
 
     <div class="grid-background min-w-0 flex-1">
-      <main class="mx-auto max-w-4xl space-y-8 px-6 py-12 sm:py-16">
+      <main class="mx-auto max-w-7xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
         <header>
           <h1
             ref="tituloEtapa"
