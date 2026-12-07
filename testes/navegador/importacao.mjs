@@ -57,9 +57,10 @@ confere('carteira quase toda saindo: botão bloqueado até marcar "Entendi"', aw
 await p.getByRole('checkbox',{name:/Entendi que/}).check()
 confere('depois de marcar "Entendi", o botão libera', await botaoImportar.isEnabled())
 await botaoImportar.click(); await p.waitForTimeout(700)
-// Texto atual do aviso (desde o 3f56539: "pode levar até 1 minuto", com contador)
+// Aviso durante o processamento: relógio (m:ss), etapas e "pode levar até 1 minuto"
 const processando = (await p.locator('main').innerText()).replace(/\s+/g,' ')
-confere('aviso de tempo durante o processamento', /Enviando e processando a planilha/.test(processando) && /pode levar até 1 minuto/.test(processando))
+confere('aviso de tempo durante o processamento', /Importando a planilha/.test(processando) && /pode levar até 1 minuto/i.test(processando)
+  && /^0:0\d$/.test(await p.getByTestId('relogio-importacao').innerText()) && await p.getByTestId('etapas-importacao').locator('li').count() === 3)
 await p.screenshot({ path:`${out}/imp2-processando.png` })
 await p.getByRole('heading',{name:/importados?/}).waitFor({ timeout: 10000 })
 const fim = (await p.locator('section[aria-labelledby=concluido-titulo]').innerText()).replace(/\s+/g,' ')

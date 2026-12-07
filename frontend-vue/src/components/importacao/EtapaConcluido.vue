@@ -29,6 +29,16 @@ const avisos = computed(() => {
   }
   return lista
 })
+
+// Tempo do clique em "Importar" até a carteira atualizada (ex.: "2,4 s")
+const duracao = computed(() => {
+  const ms = props.registro.duracaoMs
+  if (!Number.isFinite(ms)) return ''
+  const segundos = ms / 1000
+  if (segundos < 60) return `${segundos.toFixed(1).replace('.', ',')} s`
+  const inteiros = Math.round(segundos)
+  return `${Math.floor(inteiros / 60)} min ${String(inteiros % 60).padStart(2, '0')} s`
+})
 </script>
 
 <template>
@@ -44,6 +54,7 @@ const avisos = computed(() => {
         </h2>
         <p class="mt-1 text-sm text-gray-500">
           {{ registro.nomeArquivo }} · o Dashboard já está atualizado.
+          <span v-if="duracao" data-testid="duracao-importacao">Importado em {{ duracao }}.</span>
         </p>
         <!-- Um aviso por linha: cada motivo de ficar de fora é diferente -->
         <ul v-if="avisos.length" class="mt-2 space-y-1 text-sm text-amber-800">

@@ -49,6 +49,13 @@ export const useUploadStore = defineStore('upload', {
     erros: [],
     carregando: false,
 
+    // Andamento da confirmação, para o relógio da etapa Confirmar:
+    // 'servidor' (Java + Python processando) → 'atualizando' (recarrega a
+    // carteira). O servidor só responde no fim, então padronizar, calcular e
+    // gravar ficam numa etapa só: a tela não inventa progresso.
+    etapaImportacao: null,
+    inicioImportacao: null,
+
     // Resultado da etapa "Revisar": planilha lida, padronizada e validada,
     // mas AINDA NÃO salva. Só vira base em confirmarImportacao().
     analise: null,
@@ -237,8 +244,11 @@ export const useUploadStore = defineStore('upload', {
       }
 
       this.carregando = true
+      this.etapaImportacao = 'servidor'
+      this.inicioImportacao = Date.now()
       const analise = this.analise
       const ignoradas = analise.linhasComErro.length
+      const duracao = () => Date.now() - this.inicioImportacao
 
       try {
         if (!USAR_MOCK) {
@@ -252,19 +262,24 @@ export const useUploadStore = defineStore('upload', {
             item = await this.recuperarResultado(erro, ultimoIdAntes, analise.nomeArquivo)
           }
           this.historico = [item, ...this.historico.filter(envio => envio.id !== item.id)]
-          this.descartarArquivo()
+          // A análise só sai depois de recarregar a carteira: assim a etapa
+          // Confirmar continua na tela e mostra este último passo
+          this.etapaImportacao = 'atualizando'
           await useClientesStore().carregar().catch(() => {})
+          this.descartarArquivo()
           // A tela final separa os motivos: linhas com erro (vistas na
           // revisão) e clientes descartados por segmento não reconhecido
           return {
             ...item,
             linhasIgnoradas: analise.linhasComErro.length,
             descartadosSegmento: analise.validos.length - analise.entramNaCarteira,
-            clientesForaDaPlanilha: analise.foraDaPlanilha.length
+            clientesForaDaPlanilha: analise.foraDaPlanilha.length,
+            duracaoMs: duracao()
           }
         }
 
         await useClientesStore().substituirBase(analise.validos)
+        this.etapaImportacao = 'atualizando'
 
         const item = {
           id: Date.now(),
@@ -297,7 +312,8 @@ export const useUploadStore = defineStore('upload', {
         this.analise = null
         this.arquivo = null
         this.erros = []
-        return item
+        // A duração vai só para a tela final, não para o histórico salvo
+        return { ...item, duracaoMs: duracao() }
       } catch (erro) {
         this.erros = [USAR_MOCK
           ? 'Não foi possível salvar a base neste navegador. Envie uma planilha menor.'
@@ -306,6 +322,8 @@ export const useUploadStore = defineStore('upload', {
         return null
       } finally {
         this.carregando = false
+        this.etapaImportacao = null
+        this.inicioImportacao = null
       }
     },
 

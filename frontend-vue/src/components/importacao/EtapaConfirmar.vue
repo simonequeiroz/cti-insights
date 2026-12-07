@@ -43,8 +43,9 @@ const listarNomes = nomes => {
 
 const nomesForaDaPlanilha = computed(() => listarNomes(analise.value.foraDaPlanilha.map(cliente => cliente.nome_cliente)))
 
-// Segundos desde o clique em "Importar": no plano gratuito o envio pode levar
-// até 1 minuto (servidores acordando), e o contador mostra que a tela não travou
+// Relógio desde o clique em "Importar": no plano gratuito o envio pode levar
+// até 1 minuto (servidores acordando), e o relógio mostra que a tela não travou.
+// Conta a partir do horário guardado no store, então não atrasa.
 const segundos = ref(0)
 let relogio = null
 
@@ -53,13 +54,34 @@ const pararRelogio = () => {
   relogio = null
 }
 
+const atualizarRelogio = () => {
+  segundos.value = upload.inicioImportacao ? Math.floor((Date.now() - upload.inicioImportacao) / 1000) : 0
+}
+
 watch(() => upload.carregando, carregando => {
   pararRelogio()
-  segundos.value = 0
-  if (carregando) relogio = setInterval(() => { segundos.value++ }, 1000)
+  atualizarRelogio()
+  if (carregando) relogio = setInterval(atualizarRelogio, 250)
 }, { immediate: true })
 
 onBeforeUnmount(pararRelogio)
+
+const relogioTexto = computed(() => `${Math.floor(segundos.value / 60)}:${String(segundos.value % 60).padStart(2, '0')}`)
+
+// Etapas que a tela acompanha de verdade. O servidor só responde no fim, por
+// isso padronizar, calcular e gravar aparecem juntos numa etapa só.
+const ORDEM_ETAPAS = ['conferida', 'servidor', 'atualizando']
+const passosImportacao = computed(() => {
+  const atual = ORDEM_ETAPAS.indexOf(upload.etapaImportacao)
+  return [
+    { id: 'conferida', texto: 'Planilha conferida no navegador' },
+    { id: 'servidor', texto: USAR_MOCK ? 'Gravando a carteira neste navegador' : 'Servidor processando: padronizando, calculando os indicadores e gravando a carteira' },
+    { id: 'atualizando', texto: 'Atualizando o Dashboard e a lista de clientes' }
+  ].map((passo, indice) => ({
+    ...passo,
+    estado: indice < atual ? 'feito' : indice === atual ? 'andamento' : 'espera'
+  }))
+})
 </script>
 
 <template>
@@ -148,23 +170,53 @@ onBeforeUnmount(pararRelogio)
     <div
       v-if="upload.carregando"
       role="status"
-      class="flex items-start gap-3 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900"
+      class="rounded-md border border-blue-200 bg-blue-50 px-4 py-4 text-sm text-blue-900 sm:px-5"
     >
-      <svg class="mt-0.5 h-5 w-5 shrink-0 animate-spin text-cti-azul" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="3" />
-        <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-      </svg>
-      <div>
-        <p class="font-semibold">
-          Enviando e processando a planilha…
-          <!-- O contador muda a cada segundo: fora do leitor de tela -->
-          <span v-if="segundos >= 3" class="font-normal text-blue-800" aria-hidden="true">há {{ segundos }} s</span>
+      <div class="flex items-center justify-between gap-4">
+        <p class="flex items-center gap-3 text-base font-semibold">
+          <svg class="h-5 w-5 shrink-0 animate-spin text-cti-azul" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="3" />
+            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          Importando a planilha
         </p>
-        <p class="mt-0.5 text-blue-800">
-          Padronizando os dados, calculando os indicadores e gravando a carteira. Isso pode levar até 1 minuto no
-          primeiro acesso do dia. Não feche esta página.
-        </p>
+        <!-- O relógio muda a cada segundo: fora do leitor de tela -->
+        <span
+          class="font-['IBM_Plex_Mono'] text-2xl font-semibold tabular-nums text-cti-azul"
+          aria-hidden="true"
+          data-testid="relogio-importacao"
+        >{{ relogioTexto }}</span>
       </div>
+
+      <ol class="mt-3 space-y-2" aria-label="Andamento da importação" data-testid="etapas-importacao">
+        <li
+          v-for="passo in passosImportacao"
+          :key="passo.id"
+          class="flex items-start gap-2.5"
+          :class="passo.estado === 'espera' ? 'text-blue-800/60' : 'text-blue-900'"
+          :data-estado="passo.estado"
+        >
+          <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true">
+            <span v-if="passo.estado === 'feito'" class="font-bold text-green-600">✓</span>
+            <svg v-else-if="passo.estado === 'andamento'" class="h-4 w-4 animate-spin text-cti-azul" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="3" />
+              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <span v-else class="h-2.5 w-2.5 rounded-full border-2 border-current"></span>
+          </span>
+          <span :class="{ 'font-semibold': passo.estado === 'andamento' }">
+            {{ passo.texto }}
+            <span class="sr-only">{{ passo.estado === 'feito' ? '(concluído)' : passo.estado === 'andamento' ? '(em andamento)' : '(a seguir)' }}</span>
+          </span>
+        </li>
+      </ol>
+
+      <p v-if="segundos >= 20 && !USAR_MOCK" class="mt-3 font-medium text-blue-900">
+        O servidor gratuito pode estar acordando: na primeira importação do dia isso leva cerca de 1 minuto. Não feche esta página.
+      </p>
+      <p v-else class="mt-3 text-blue-800">
+        Pode levar até 1 minuto no primeiro acesso do dia. Não feche esta página.
+      </p>
     </div>
 
     <footer class="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-between">
