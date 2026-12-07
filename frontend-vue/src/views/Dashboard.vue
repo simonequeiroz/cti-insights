@@ -638,6 +638,13 @@ const MAX_OPORTUNIDADES = 10
 
 const oportunidadesVisiveis = computed(() => upsell.value.oportunidades.slice(0, MAX_OPORTUNIDADES))
 
+// Cor da etiqueta de cada motivo (os textos vêm do Python, upsell.py):
+// laranja = fatura bem e tem poucos serviços; azul = falta um serviço comum
+// no segmento.
+const estiloMotivo = motivo => /^Faturamento acima/i.test(motivo)
+  ? 'border-orange-200 bg-orange-50 text-cti-laranja-texto'
+  : 'border-blue-100 bg-blue-50 text-cti-azul-escuro'
+
 // "Insights Inteligentes": 4 cartões calculados a partir dos dados reais da
 // base filtrada.
 const percentualFaturamentoNivelA = computed(() => {
@@ -1240,22 +1247,62 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
           class="mt-6 border-t border-gray-100 pt-5"
         >
 
-          <h3 class="text-sm font-bold text-cti-grafite">
-            Oportunidades de upsell
-          </h3>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-orange-50 text-cti-laranja-texto" aria-hidden="true">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />
+              </svg>
+            </span>
+            <h3 class="text-xs font-bold uppercase tracking-wide text-cti-azul">
+              Oportunidades de upsell
+            </h3>
+            <span
+              v-if="upsell.oportunidades.length"
+              class="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-semibold text-cti-laranja-texto"
+            >
+              {{ contar(upsell.oportunidades.length, 'cliente', 'clientes') }}
+            </span>
+          </div>
 
-          <p
+          <!-- Segmento com potencial: serviços x faturamento, com barras -->
+          <div
             v-if="upsell.segmentoPotencial"
-            class="mt-1 text-sm text-gray-500"
+            class="mt-4 rounded-lg border border-blue-100 bg-blue-50/60 p-5"
           >
-            Na carteira, <span class="font-semibold text-cti-grafite">{{ upsell.segmentoPotencial.segmento }}</span>
-            tem {{ upsell.segmentoPotencial.participacaoServicos.toFixed(0) }}% dos serviços contratados,
-            mas só {{ upsell.segmentoPotencial.participacaoFaturamento.toFixed(0) }}% do faturamento.
-          </p>
+            <p class="text-sm text-cti-grafite">
+              Segmento com potencial:
+              <span class="font-bold text-cti-azul-escuro">{{ upsell.segmentoPotencial.segmento }}</span>
+            </p>
+
+            <div class="mt-4 grid gap-4 @lg:grid-cols-2">
+              <div>
+                <p>
+                  <span class="font-['Space_Grotesk'] text-3xl font-bold leading-none text-cti-azul">{{ upsell.segmentoPotencial.participacaoServicos.toFixed(0) }}%</span>
+                  <span class="ml-1.5 text-xs text-gray-600">dos serviços contratados</span>
+                </p>
+                <div class="mt-2 h-2 rounded-full bg-white">
+                  <div class="h-2 rounded-full bg-cti-azul" :style="{ width: Math.min(upsell.segmentoPotencial.participacaoServicos, 100) + '%' }"></div>
+                </div>
+              </div>
+              <div>
+                <p>
+                  <span class="font-['Space_Grotesk'] text-3xl font-bold leading-none text-cti-laranja-texto">{{ upsell.segmentoPotencial.participacaoFaturamento.toFixed(0) }}%</span>
+                  <span class="ml-1.5 text-xs text-gray-600">do faturamento</span>
+                </p>
+                <div class="mt-2 h-2 rounded-full bg-white">
+                  <div class="h-2 rounded-full bg-cti-laranja" :style="{ width: Math.min(upsell.segmentoPotencial.participacaoFaturamento, 100) + '%' }"></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="mt-3 text-xs text-gray-600">
+              Muitos serviços e pouco faturamento: espaço para vender mais a esses clientes.
+            </p>
+          </div>
 
           <div
             v-if="upsell.oportunidades.length"
-            class="mt-4 overflow-x-auto"
+            class="mt-4 overflow-x-auto rounded-lg border border-gray-200"
           >
 
             <table class="w-full min-w-[760px] text-left text-sm">
@@ -1276,14 +1323,23 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
                 <tr
                   v-for="{ cliente, motivos } in oportunidadesVisiveis"
                   :key="cliente.codigo_cliente"
-                  class="border-t border-gray-100 align-top"
+                  class="border-t border-gray-100 align-top transition-colors hover:bg-orange-50/40"
                 >
-                  <th scope="row" class="px-4 py-3 font-medium text-cti-grafite">{{ cliente.nome_cliente }}</th>
+                  <th scope="row" class="px-4 py-3 font-semibold text-cti-grafite">{{ cliente.nome_cliente }}</th>
                   <td class="whitespace-nowrap px-4 py-3 text-gray-600">{{ cliente.consultor }}</td>
-                  <td class="px-4 py-3 text-gray-600">{{ cliente.segmento }}</td>
-                  <td class="whitespace-nowrap px-4 py-3 text-right text-gray-600">{{ formatarMoedaInteira(cliente.faturamento || 0) }}</td>
-                  <td class="px-4 py-3 text-gray-600">
-                    <p v-for="motivo in motivos" :key="motivo">{{ motivo }}</p>
+                  <td class="px-4 py-3">
+                    <span class="whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">{{ cliente.segmento }}</span>
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-3 text-right font-semibold text-cti-grafite">{{ formatarMoedaInteira(cliente.faturamento || 0) }}</td>
+                  <td class="px-4 py-3">
+                    <ul class="flex flex-col gap-1.5">
+                      <li
+                        v-for="motivo in motivos"
+                        :key="motivo"
+                        class="rounded-md border px-2.5 py-1 text-xs leading-snug"
+                        :class="estiloMotivo(motivo)"
+                      >{{ motivo }}</li>
+                    </ul>
                   </td>
                 </tr>
               </tbody>
