@@ -151,6 +151,31 @@ const top10Clientes = computed(() => [...clientesFiltrados.value]
   .sort((a, b) => (Number(b.faturamento) || 0) - (Number(a.faturamento) || 0))
   .slice(0, 10))
 
+// Barrinha do faturamento no Top 10: tamanho em relação ao 1º colocado
+const maiorFaturamentoTop10 = computed(() => Number(top10Clientes.value[0]?.faturamento) || 0)
+const larguraFaturamento = cliente => maiorFaturamentoTop10.value > 0
+  ? Math.max((Number(cliente.faturamento) || 0) / maiorFaturamentoTop10.value * 100, 2)
+  : 0
+
+// Posição: 1º em laranja, 2º e 3º em azul-claro, os demais em cinza
+const estiloPosicao = posicao => posicao === 0
+  ? 'bg-cti-laranja text-white'
+  : posicao < 3 ? 'bg-blue-100 text-cti-azul-escuro' : 'bg-gray-100 text-gray-500'
+
+// Nível com as mesmas cores do gráfico "Distribuição por nível" (A azul, B laranja, C cinza)
+const ESTILO_NIVEL = {
+  A: 'bg-cti-azul text-white',
+  B: 'bg-cti-laranja text-cti-grafite',
+  C: 'bg-slate-200 text-slate-700'
+}
+const estiloNivel = nivel => ESTILO_NIVEL[nivel] ?? 'bg-gray-100 text-gray-600'
+
+// Serviços como lista: o Java manda "servicos" (lista) e "servico" com ";";
+// o modo demonstração manda "servico" separado por vírgula
+const listaServicos = cliente => Array.isArray(cliente.servicos) && cliente.servicos.length
+  ? cliente.servicos
+  : (cliente.servico || '').split(/[;,]/).map(s => s.trim()).filter(Boolean)
+
 const totalClientes = computed(() => {
   return estatisticas.value?.resumo.totalClientes ?? clientesFiltrados.value.length
 })
@@ -1370,13 +1395,20 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
       >
 
         <div class="flex flex-wrap items-end justify-between gap-3 border-b border-gray-200 p-5">
-          <div>
-            <h2 class="text-lg font-bold text-cti-grafite">
-              Top 10 clientes por faturamento
-            </h2>
-            <p class="mt-1 text-sm text-gray-500">
-              Os maiores clientes da base selecionada ({{ contar(clientesFiltrados.length, 'cliente', 'clientes') }} no total).
-            </p>
+          <div class="flex items-start gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-cti-azul" aria-hidden="true">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-lg font-bold text-cti-grafite">
+                Top 10 clientes por faturamento
+              </h2>
+              <p class="mt-1 text-sm text-gray-500">
+                Os maiores clientes da base selecionada ({{ contar(clientesFiltrados.length, 'cliente', 'clientes') }} no total).
+              </p>
+            </div>
           </div>
 
           <RouterLink
@@ -1388,7 +1420,7 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
+          <table class="w-full min-w-[880px] text-sm">
             <thead class="bg-gray-50">
               <tr>
                 <th class="w-10 p-4 text-left font-semibold text-gray-500">#</th>
@@ -1406,19 +1438,42 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
                 :key="cliente.codigo_cliente || cliente.nome_cliente"
                 class="border-t border-gray-200 transition-colors hover:bg-gray-50"
               >
-                <td class="p-4 text-gray-400">{{ posicao + 1 }}</td>
-                <td class="p-4 font-medium text-cti-grafite">{{ cliente.nome_cliente }}</td>
-                <td class="p-4 text-gray-500">{{ cliente.consultor || '—' }}</td>
-                <td class="p-4 text-gray-500">{{ cliente.segmento }}</td>
-                <td class="whitespace-nowrap p-4 text-right text-gray-500">
-                  {{ cliente.faturamento != null ? formatarMoeda(cliente.faturamento) : '—' }}
+                <td class="p-4">
+                  <span
+                    class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold"
+                    :class="estiloPosicao(posicao)"
+                  >{{ posicao + 1 }}</span>
+                </td>
+                <td class="p-4 font-semibold text-cti-grafite">{{ cliente.nome_cliente }}</td>
+                <td class="whitespace-nowrap p-4 text-gray-600">{{ cliente.consultor || '—' }}</td>
+                <td class="p-4">
+                  <span class="whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">{{ cliente.segmento }}</span>
+                </td>
+                <td class="whitespace-nowrap p-4 text-right">
+                  <span class="font-semibold text-cti-grafite">
+                    {{ cliente.faturamento != null ? formatarMoeda(cliente.faturamento) : '—' }}
+                  </span>
+                  <div class="ml-auto mt-1.5 h-1.5 w-28 rounded-full bg-gray-100" aria-hidden="true">
+                    <div class="ml-auto h-1.5 rounded-full bg-cti-azul" :style="{ width: larguraFaturamento(cliente) + '%' }"></div>
+                  </div>
                 </td>
                 <td class="p-4">
-                  <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-cti-azul">
-                    {{ cliente.nivel_cliente }}
-                  </span>
+                  <span
+                    class="inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold"
+                    :class="estiloNivel(cliente.nivel_cliente)"
+                    :title="'Nível ' + cliente.nivel_cliente"
+                  >{{ cliente.nivel_cliente }}</span>
                 </td>
-                <td class="p-4 text-gray-500">{{ cliente.servico || '—' }}</td>
+                <td class="p-4">
+                  <ul v-if="listaServicos(cliente).length" class="flex flex-wrap gap-1.5">
+                    <li
+                      v-for="servico in listaServicos(cliente)"
+                      :key="servico"
+                      class="whitespace-nowrap rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 text-xs text-cti-azul-escuro"
+                    >{{ servico }}</li>
+                  </ul>
+                  <span v-else class="text-gray-400">—</span>
+                </td>
               </tr>
             </tbody>
           </table>
