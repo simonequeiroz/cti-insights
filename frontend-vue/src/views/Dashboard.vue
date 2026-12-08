@@ -10,7 +10,9 @@ import { contar, formatarDataHora } from '../utils/datas'
 import { dentroDoPeriodo, periodoInvertido } from '../utils/periodo'
 import { analisarUpsell } from '../utils/upsell'
 import { exportarClientesCsv } from '../utils/exportarCsv'
-import { correlacaoPearson, faixasHistograma, pontosDispersao } from '../utils/estatistica'
+import { correlacaoPearson, faixasHistograma, pontosDispersao, quantil } from '../utils/estatistica'
+import { formatarMoedaCurta } from '../utils/moeda'
+import { ICONES } from '../utils/destaqueInsight'
 import GraficoDispersao from '../components/graficos/GraficoDispersao.vue'
 import GraficoHistograma from '../components/graficos/GraficoHistograma.vue'
 import ResumoFaturamento from '../components/ResumoFaturamento.vue'
@@ -212,6 +214,55 @@ const ticketMedio = computed(() => {
 
   return faturamentoTotal.value / totalClientes.value
 })
+
+// Linha de contexto embaixo de cada KPI. Mesma regra dos números grandes:
+// sem filtro, dados do Python (estatisticas); com filtro ou no modo
+// demonstração, calculados aqui a partir dos clientes filtrados.
+const nivelA = computed(() => {
+  if (estatisticas.value) {
+    const item = estatisticas.value.porNivel?.find(nivel => nivel.nivel === 'A')
+    return { clientes: item?.clientes ?? 0, faturamento: item?.faturamentoTotal ?? 0 }
+  }
+  const clientesA = clientesFiltrados.value.filter(cliente => cliente.nivel_cliente === 'A')
+  return {
+    clientes: clientesA.length,
+    faturamento: clientesA.reduce((total, cliente) => total + (Number(cliente.faturamento) || 0), 0)
+  }
+})
+
+// Com o filtro de nível em B ou C, "nível A" não faz sentido: sem linha
+const mostrarNivelA = computed(() => filtroNivel.value === 'Todos' && nivelA.value.clientes > 0)
+
+const detalheFaturamento = computed(() => mostrarNivelA.value && faturamentoTotal.value > 0
+  ? `${Math.round(nivelA.value.faturamento / faturamentoTotal.value * 100)}% nos clientes nível A`
+  : '')
+
+const detalheClientes = computed(() => mostrarNivelA.value
+  ? `${nivelA.value.clientes} no nível A`
+  : '')
+
+const detalheServicos = computed(() => totalClientes.value > 0
+  ? `${(totalServicos.value / totalClientes.value).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} por cliente, em média`
+  : '')
+
+const medianaFaturamento = computed(() => {
+  const salva = estatisticas.value?.resumo.mediana
+  if (salva != null) return salva
+  const valores = clientesFiltrados.value.map(cliente => Number(cliente.faturamento) || 0).sort((a, b) => a - b)
+  return valores.length ? quantil(valores, 0.5) : null
+})
+
+const detalheTicket = computed(() => medianaFaturamento.value != null
+  ? `mediana: ${formatarMoedaCurta(medianaFaturamento.value)}`
+  : '')
+
+// Ícones dos KPIs (Heroicons, traço)
+const ICONES_KPI = {
+  faturamento: 'M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+  clientes: 'M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z',
+  servicos: ICONES.servico,
+  ticket: 'M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z M6 6h.008v.008H6V6Z'
+}
 
 // Evolução das contratações: conta quantos contratos (linhas da base)
 // começaram em cada mês, a partir de "data_contratacao" (equivalente ao
@@ -833,8 +884,11 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
 
         <div
           v-if="clientes.length"
-          class="no-print grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center"
+          class="no-print flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
         >
+
+          <!-- Grupo 1: filtros (segmento, nível e período) -->
+          <div class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
 
           <label
             for="filtro-segmento"
@@ -931,6 +985,12 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
             Limpar
           </button>
 
+          </div>
+
+          <!-- Grupo 2: exportar. Os dois botões ficam sempre juntos: se faltar
+               espaço, descem para a linha de baixo lado a lado -->
+          <div class="grid grid-cols-2 gap-3 sm:flex sm:shrink-0 sm:items-center">
+
           <button
             type="button"
             @click="exportarCSV"
@@ -946,6 +1006,8 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
           >
             Exportar PDF
           </button>
+
+          </div>
 
         </div>
 
@@ -1017,10 +1079,14 @@ const exportarCSV = () => exportarClientesCsv(clientesFiltrados.value)
         class="grid grid-cols-2 gap-3 @sm:gap-5 @4xl:grid-cols-4"
       >
 
-        <CardIndicador titulo="Faturamento Total" :valor="formatarMoedaInteira(faturamentoTotal)" />
-        <CardIndicador titulo="Clientes na base" :valor="totalClientes" />
-        <CardIndicador titulo="Serviços Contratados" :valor="totalServicos" />
-        <CardIndicador titulo="Ticket Médio" :valor="formatarMoedaInteira(ticketMedio)" />
+        <CardIndicador titulo="Faturamento Total" :valor="formatarMoedaInteira(faturamentoTotal)"
+          :icone="ICONES_KPI.faturamento" cor="azul" :detalhe="detalheFaturamento" />
+        <CardIndicador titulo="Clientes na base" :valor="totalClientes"
+          :icone="ICONES_KPI.clientes" cor="laranja" :detalhe="detalheClientes" />
+        <CardIndicador titulo="Serviços Contratados" :valor="totalServicos"
+          :icone="ICONES_KPI.servicos" cor="verde" :detalhe="detalheServicos" />
+        <CardIndicador titulo="Ticket Médio" :valor="formatarMoedaInteira(ticketMedio)"
+          :icone="ICONES_KPI.ticket" cor="roxo" :detalhe="detalheTicket" />
 
       </div>
 
