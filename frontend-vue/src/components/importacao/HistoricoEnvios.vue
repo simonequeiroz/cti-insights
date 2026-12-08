@@ -175,36 +175,36 @@ const statusInfo = item => {
 
       <div v-if="upload.historico.length" class="relative mt-5 overflow-x-auto border-t border-gray-100">
         <p class="sticky left-0 px-4 py-2 text-xs text-gray-500 sm:hidden" aria-hidden="true">Arraste para o lado para ver todas as colunas →</p>
-        <table class="w-full min-w-[980px] text-left text-sm">
+        <table class="w-full min-w-[680px] text-left text-sm">
           <caption class="sr-only">Planilhas enviadas e alterações na carteira, da mais recente para a mais antiga</caption>
 
           <thead class="bg-gray-50 text-gray-500">
             <tr>
-              <th scope="col" class="px-6 py-3 font-semibold">Origem</th>
-              <th scope="col" class="px-6 py-3 font-semibold">Data</th>
-              <th scope="col" class="px-6 py-3 font-semibold">Responsável</th>
-              <th scope="col" class="px-6 py-3 font-semibold">Clientes na carteira</th>
-              <th scope="col" class="px-6 py-3 font-semibold">Situação</th>
-              <th scope="col" class="px-6 py-3 font-semibold"><span class="sr-only">Ações</span></th>
+              <th scope="col" class="px-4 py-3 font-semibold">Origem</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Data</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Responsável</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Clientes na carteira</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Situação</th>
+              <th scope="col" class="px-4 py-3 font-semibold"><span class="sr-only">Ações</span></th>
             </tr>
           </thead>
 
           <tbody>
             <template v-for="item in upload.historico" :key="item.id">
               <tr class="border-t border-gray-100 transition-colors hover:bg-gray-50">
-                <th scope="row" class="px-6 py-4 font-semibold text-cti-grafite">
+                <th scope="row" class="px-4 py-3.5 font-semibold text-cti-grafite">
                   <span class="flex items-center gap-3">
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md" :class="origem(item).cor" aria-hidden="true">
                       <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" :d="origem(item).icone" />
                       </svg>
                     </span>
-                    <span class="min-w-0">
+                    <span class="min-w-0 [overflow-wrap:anywhere]">
                       {{ origem(item).titulo }}
                       <!-- Planilha que é a base da carteira atual -->
                       <span
                         v-if="item === planilhaAtual"
-                        class="ml-1.5 inline-block whitespace-nowrap rounded-full bg-cti-azul px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-white"
+                        class="mt-1 block w-fit whitespace-nowrap rounded-full bg-cti-azul px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white"
                         title="Base da carteira atual"
                       >
                         Base atual
@@ -214,12 +214,16 @@ const statusInfo = item => {
                   </span>
                 </th>
 
-                <td class="whitespace-nowrap px-6 py-4 text-gray-600">
-                  <time :datetime="item.dataHora">{{ formatarDataHora(item.dataHora) }}</time>
+                <!-- Data em duas linhas (dia / hora), para a tabela caber sem rolar -->
+                <td class="whitespace-nowrap px-4 py-3.5 text-gray-600">
+                  <time :datetime="item.dataHora">
+                    <span class="block">{{ formatarDataHora(item.dataHora).split(' às ')[0] }}</span>
+                    <span class="block text-xs text-gray-400">às {{ formatarDataHora(item.dataHora).split(' às ')[1] }}</span>
+                  </time>
                 </td>
 
-                <td class="px-6 py-4 text-gray-600" :title="item.enviadoPor?.email || ''">
-                  <span v-if="item.enviadoPor?.nome" class="flex items-center gap-2 whitespace-nowrap">
+                <td class="px-4 py-3.5 text-gray-600" :title="item.enviadoPor?.email || ''">
+                  <span v-if="item.enviadoPor?.nome" class="flex items-center gap-2">
                     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#FFF4E5] font-['IBM_Plex_Mono'] text-[10px] font-bold text-cti-laranja-texto" aria-hidden="true">
                       {{ iniciais(item.enviadoPor.nome) }}
                     </span>
@@ -228,12 +232,12 @@ const statusInfo = item => {
                   <template v-else>--</template>
                 </td>
 
-                <td class="px-6 py-4">
+                <td class="px-4 py-3.5">
                   <span class="font-semibold text-cti-grafite">{{ formatarNumero(clientesNaCarteira(item)) }}</span>
                 </td>
 
-                <td class="px-6 py-4">
-                  <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1" :class="statusInfo(item).classe">
+                <td class="px-4 py-3.5">
+                  <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold ring-1" :class="statusInfo(item).classe">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" :d="statusInfo(item).icone" />
                     </svg>
@@ -251,7 +255,7 @@ const statusInfo = item => {
                   </button>
                 </td>
 
-                <td class="px-6 py-4">
+                <td class="px-4 py-3.5">
                   <div class="flex items-center justify-end gap-3">
                     <button
                       v-if="item.conteudoOriginal"
