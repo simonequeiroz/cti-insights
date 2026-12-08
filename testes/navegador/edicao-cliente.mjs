@@ -1,4 +1,4 @@
-// Testa inclusão, edição e exclusão de cliente em Relatórios (API real).
+// Testa inclusão, edição e exclusão de cliente na tela Clientes (API real).
 import { chromium } from 'playwright-core'
 import { ARQUIVOS, CHROME, ENV_JAVA, PLANILHA_PROFESSOR, RAIZ } from './config.mjs'
 import { readFileSync } from 'node:fs'
@@ -25,7 +25,7 @@ await p.locator('input[type=password]').fill(env.ADMIN_PASSWORD)
 await p.locator('button[type=submit]').click()
 await p.waitForURL('**/dashboard')
 await p.goto(B + '/relatorios')
-await p.getByRole('heading', { name: 'Base de Clientes Detalhada' }).waitFor()
+await p.getByRole('heading', { name: 'Carteira atual' }).waitFor()
 await p.waitForTimeout(1000)
 if (await p.getByRole('button', { name: 'Excluir Empresa Teste E2E' }).count()) {
   console.log('limpando cliente de teste da execução anterior')
@@ -36,7 +36,7 @@ const antes = await totalDashboard()
 console.log('antes:', antes.totalClientes, 'clientes, total', antes.faturamentoTotal)
 
 await p.goto(B + '/relatorios')
-await p.getByRole('heading', { name: 'Base de Clientes Detalhada' }).waitFor()
+await p.getByRole('heading', { name: 'Carteira atual' }).waitFor()
 const dialogo = p.getByRole('dialog')
 
 // 1) formulário vazio

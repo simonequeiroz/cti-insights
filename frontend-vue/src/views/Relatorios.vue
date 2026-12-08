@@ -263,6 +263,38 @@ const limparDados = async () => {
 }
 
 const classeCampo = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-cti-azul'
+
+// Barrinha do faturamento: tamanho em relação ao maior cliente da lista
+const maiorFaturamento = computed(() => Math.max(0, ...clientesFiltrados.value.map(cliente => Number(cliente.faturamento) || 0)))
+const larguraFaturamento = cliente => maiorFaturamento.value > 0
+  ? Math.max((Number(cliente.faturamento) || 0) / maiorFaturamento.value * 100, 2)
+  : 0
+
+// Nível com as cores do gráfico "Distribuição por nível" (A azul, B laranja, C cinza)
+const ESTILO_NIVEL = {
+  A: 'bg-cti-azul text-white',
+  B: 'bg-cti-laranja text-cti-grafite',
+  C: 'bg-slate-200 text-slate-700'
+}
+const estiloNivel = nivel => ESTILO_NIVEL[nivel] ?? 'bg-gray-100 text-gray-600'
+
+// Serviços como lista: o Java manda "servicos" (lista) e "servico" com ";";
+// o modo demonstração manda "servico" separado por vírgula
+const listaServicos = cliente => Array.isArray(cliente.servicos) && cliente.servicos.length
+  ? cliente.servicos
+  : (cliente.servico || '').split(/[;,]/).map(s => s.trim()).filter(Boolean)
+
+// Iniciais do consultor ("Ana Souza" → "AS"), como no menu lateral
+const iniciais = nome => {
+  const partes = (nome || '').split(' ').filter(Boolean)
+  if (!partes.length) return '?'
+  return (partes.length > 1 ? partes[0][0] + partes[partes.length - 1][0] : partes[0].slice(0, 2)).toUpperCase()
+}
+
+// Ícones (Heroicons, traço)
+const ICONE_UPSELL = 'M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941'
+const ICONE_CLIENTES = 'M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z'
+const ICONE_BUSCA = 'm21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z'
 </script>
 
 <template>
@@ -303,12 +335,17 @@ const classeCampo = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-s
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label class="text-xs font-semibold text-gray-500 sm:col-span-2">
               Buscar
-              <input
-                v-model="busca"
-                type="search"
-                placeholder="Empresa, código, consultor, serviço ou cidade"
-                :class="[classeCampo, 'mt-1 w-full']"
-              />
+              <span class="relative mt-1 block">
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" :d="ICONE_BUSCA" />
+                </svg>
+                <input
+                  v-model="busca"
+                  type="search"
+                  placeholder="Empresa, código, consultor, serviço ou cidade"
+                  :class="[classeCampo, 'w-full pl-9']"
+                />
+              </span>
             </label>
 
             <button
@@ -359,6 +396,13 @@ const classeCampo = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-s
           </div>
 
           <div class="mt-3 flex flex-wrap items-center justify-end gap-3">
+            <span
+              v-if="quantosFiltros"
+              class="mr-auto rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-cti-azul-escuro"
+            >
+              {{ quantosFiltros }} {{ quantosFiltros === 1 ? 'filtro ativo' : 'filtros ativos' }}
+            </span>
+
             <button
               v-if="filtrosAtivos"
               type="button"
@@ -401,10 +445,16 @@ const classeCampo = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-s
         <section
           v-if="clientesOrdenados.length"
           aria-labelledby="carteira-titulo"
-          class="mt-6 overflow-hidden rounded-lg border border-gray-200 bg-white"
+          class="@container mt-6 overflow-hidden rounded-lg border border-gray-200 bg-white"
         >
 
-          <div class="border-b border-gray-200 p-5">
+          <div class="flex items-start gap-3 border-b border-gray-200 p-5">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-cti-azul" aria-hidden="true">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" :d="ICONE_CLIENTES" />
+              </svg>
+            </span>
+            <div class="min-w-0">
             <h2 id="carteira-titulo" class="text-lg font-bold text-cti-grafite">
               Carteira atual
             </h2>
@@ -412,43 +462,50 @@ const classeCampo = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-s
             <!-- Resumo do que está na tela (respeita busca e filtros) -->
             <p class="mt-1 text-sm text-gray-600" role="status">
               <span class="font-semibold text-cti-grafite">{{ clientesFiltrados.length }} de {{ clientes.length }} clientes</span>
-              · {{ formatarCompacto(faturamentoFiltrado) }} em faturamento
+              · <strong class="font-semibold text-cti-grafite">{{ formatarCompacto(faturamentoFiltrado) }}</strong> em faturamento
               <template v-if="comUpsell">
                 ·
                 <button
                   type="button"
                   :aria-pressed="soUpsell"
-                  class="font-semibold text-cti-laranja-texto underline decoration-dotted underline-offset-2 hover:decoration-solid"
+                  class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 transition"
+                  :class="soUpsell ? 'bg-cti-laranja text-white ring-cti-laranja' : 'bg-orange-50 text-cti-laranja-texto ring-orange-200 hover:bg-orange-100'"
                   :title="soUpsell ? 'Mostrar todos os clientes' : 'Mostrar só os clientes com oportunidade de upsell'"
                   @click="soUpsell = !soUpsell"
                 >
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" :d="ICONE_UPSELL" />
+                  </svg>
                   {{ soUpsell ? `Mostrando só os ${comUpsell} com upsell · ver todos` : `${comUpsell} com oportunidade de upsell` }}
                 </button>
               </template>
             </p>
+            </div>
           </div>
 
           <!-- Computador: tabela com cabeçalhos que ordenam -->
-          <div class="hidden overflow-x-auto md:block">
-            <table class="w-full min-w-[900px] text-left text-sm">
+          <!-- A tabela aparece só quando cabe inteira (sem rolar para o lado);
+               com menos espaço, a lista em cards abaixo -->
+          <div class="hidden overflow-x-auto @min-[58rem]:block">
+            <table class="w-full text-left text-sm">
               <thead class="bg-gray-50">
                 <tr>
-                  <th class="p-4 font-semibold text-gray-500">Código</th>
+                  <th class="px-3 py-4 font-semibold text-gray-500">Código</th>
 
-                  <th class="p-4 font-semibold text-gray-500" :aria-sort="ariaSort('nome_cliente')">
+                  <th class="px-3 py-4 font-semibold text-gray-500" :aria-sort="ariaSort('nome_cliente')">
                     <button type="button" class="inline-flex items-center gap-1 hover:text-cti-azul" @click="ordenarPor('nome_cliente')">
                       Empresa
                       <span aria-hidden="true" :class="ordem.campo === 'nome_cliente' ? 'text-cti-azul' : 'text-gray-300'">{{ setaOrdem('nome_cliente') }}</span>
                     </button>
                   </th>
 
-                  <th class="p-4 font-semibold text-gray-500">Consultor</th>
-                  <th class="p-4 font-semibold text-gray-500">Segmento</th>
+                  <th class="px-3 py-4 font-semibold text-gray-500">Consultor</th>
+                  <th class="px-3 py-4 font-semibold text-gray-500">Segmento</th>
 
                   <th
                     v-for="campo in ['faturamento', 'nivel_cliente']"
                     :key="campo"
-                    class="p-4 font-semibold text-gray-500"
+                    class="px-3 py-4 font-semibold text-gray-500"
                     :aria-sort="ariaSort(campo)"
                   >
                     <button type="button" class="inline-flex items-center gap-1 hover:text-cti-azul" @click="ordenarPor(campo)">
@@ -457,16 +514,16 @@ const classeCampo = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-s
                     </button>
                   </th>
 
-                  <th class="p-4 font-semibold text-gray-500">Serviços</th>
+                  <th class="px-3 py-4 font-semibold text-gray-500">Serviços</th>
 
-                  <th class="p-4 font-semibold text-gray-500" :aria-sort="ariaSort('data_contratacao')">
+                  <th class="px-3 py-4 font-semibold text-gray-500" :aria-sort="ariaSort('data_contratacao')">
                     <button type="button" class="inline-flex items-center gap-1 text-left hover:text-cti-azul" @click="ordenarPor('data_contratacao')">
                       {{ COLUNAS_ORDENAVEIS.data_contratacao.rotulo }}
                       <span aria-hidden="true" :class="ordem.campo === 'data_contratacao' ? 'text-cti-azul' : 'text-gray-300'">{{ setaOrdem('data_contratacao') }}</span>
                     </button>
                   </th>
 
-                  <th v-if="mostrarAcoes" class="p-4 text-right font-semibold text-gray-500">Ações</th>
+                  <th v-if="mostrarAcoes" class="px-3 py-4 text-right font-semibold text-gray-500">Ações</th>
                 </tr>
               </thead>
 
@@ -476,36 +533,62 @@ const classeCampo = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-s
                   :key="cliente.codigo_cliente || `${cliente.nome_cliente}-${indice}`"
                   class="border-t border-gray-200 align-top transition-colors hover:bg-gray-50"
                 >
-                  <td class="p-4 text-gray-500">{{ cliente.codigo_cliente || '—' }}</td>
+                  <td class="whitespace-nowrap px-3 py-4 font-['IBM_Plex_Mono'] text-xs text-gray-500">{{ cliente.codigo_cliente || '—' }}</td>
 
-                  <td class="p-4 font-medium text-cti-grafite">
+                  <td class="px-3 py-4 font-semibold text-cti-grafite">
                     {{ cliente.nome_cliente }}
                     <span
                       v-if="motivosUpsell(cliente)"
-                      class="ml-1 inline-block cursor-help rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-cti-laranja-texto"
+                      class="ml-1 inline-flex cursor-help items-center gap-0.5 rounded-full bg-orange-50 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-cti-laranja-texto ring-1 ring-orange-200"
                       :title="motivosUpsell(cliente).join(' · ')"
                       :aria-label="`Oportunidade de upsell: ${motivosUpsell(cliente).join('; ')}`"
-                    >Upsell</span>
+                    ><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" :d="ICONE_UPSELL" /></svg>Upsell</span>
                     <p v-if="motivosUpsell(cliente)" class="mt-1 max-w-xs text-xs font-normal text-cti-laranja-texto">{{ motivosUpsell(cliente)[0] }}</p>
                   </td>
 
-                  <td class="p-4 text-gray-500">{{ cliente.consultor || '—' }}</td>
-                  <td class="p-4 text-gray-500">{{ cliente.segmento }}</td>
-                  <td class="whitespace-nowrap p-4 text-gray-500">{{ cliente.faturamento != null ? formatarMoeda(cliente.faturamento) : '—' }}</td>
-
-                  <td class="p-4">
-                    <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-cti-azul">{{ cliente.nivel_cliente }}</span>
+                  <td class="px-3 py-4 text-gray-600">
+                    <span v-if="cliente.consultor" class="flex items-center gap-2 whitespace-nowrap">
+                      <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#FFF4E5] font-['IBM_Plex_Mono'] text-[10px] font-bold text-cti-laranja-texto" aria-hidden="true">{{ iniciais(cliente.consultor) }}</span>
+                      {{ cliente.consultor }}
+                    </span>
+                    <template v-else>—</template>
+                  </td>
+                  <td class="px-3 py-4">
+                    <span class="whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">{{ cliente.segmento }}</span>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4">
+                    <span class="font-semibold text-cti-grafite">{{ cliente.faturamento != null ? formatarMoeda(cliente.faturamento) : '—' }}</span>
+                    <div v-if="cliente.faturamento != null" class="mt-1.5 h-1.5 w-24 rounded-full bg-gray-100" aria-hidden="true">
+                      <div class="h-1.5 rounded-full bg-cti-azul" :style="{ width: larguraFaturamento(cliente) + '%' }"></div>
+                    </div>
                   </td>
 
-                  <td class="p-4 text-gray-500">{{ cliente.servico || '—' }}</td>
-                  <td class="p-4 text-gray-500">{{ formatarData(cliente.data_contratacao) }}</td>
+                  <td class="px-3 py-4">
+                    <span
+                      class="inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold"
+                      :class="estiloNivel(cliente.nivel_cliente)"
+                      :title="'Nível ' + cliente.nivel_cliente"
+                    >{{ cliente.nivel_cliente }}</span>
+                  </td>
 
-                  <td v-if="mostrarAcoes" class="whitespace-nowrap p-4 text-right">
+                  <td class="px-3 py-4">
+                    <ul v-if="listaServicos(cliente).length" class="flex max-w-[12rem] flex-wrap gap-1">
+                      <li
+                        v-for="servico in listaServicos(cliente)"
+                        :key="servico"
+                        class="whitespace-nowrap rounded-md border border-blue-100 bg-blue-50 px-1.5 py-0.5 text-[11px] text-cti-azul-escuro"
+                      >{{ servico }}</li>
+                    </ul>
+                    <span v-else class="text-gray-400">—</span>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-gray-600">{{ formatarData(cliente.data_contratacao) }}</td>
+
+                  <td v-if="mostrarAcoes" class="whitespace-nowrap px-3 py-4 text-right">
                     <button
                       v-if="podeEditar"
                       type="button"
                       :aria-label="`Editar ${cliente.nome_cliente}`"
-                      class="rounded px-2 py-1 text-sm font-semibold text-cti-azul transition hover:bg-blue-50"
+                      class="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-semibold text-cti-azul transition hover:border-cti-azul hover:bg-blue-50"
                       @click="abrirFormulario(cliente)"
                     >
                       Editar
@@ -515,7 +598,7 @@ const classeCampo = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-s
                       type="button"
                       :disabled="excluindo === cliente.codigo_cliente"
                       :aria-label="`Excluir ${cliente.nome_cliente}`"
-                      class="ml-1 rounded px-2 py-1 text-sm font-semibold text-red-500 transition hover:bg-red-50 disabled:opacity-50"
+                      class="ml-1.5 rounded-md border border-gray-300 px-2.5 py-1 text-xs font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
                       @click="confirmarExclusao(cliente)"
                     >
                       {{ excluindo === cliente.codigo_cliente ? 'Excluindo...' : 'Excluir' }}
@@ -527,7 +610,7 @@ const classeCampo = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-s
           </div>
 
           <!-- Celular e tablet: um cartão por cliente, ações sempre visíveis -->
-          <div class="md:hidden">
+          <div class="@min-[58rem]:hidden">
             <label class="flex items-center gap-2 border-b border-gray-100 px-5 py-3 text-xs font-semibold text-gray-500">
               Ordenar por
               <select
@@ -556,21 +639,32 @@ const classeCampo = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-s
                       {{ cliente.nome_cliente }}
                       <span
                         v-if="motivosUpsell(cliente)"
-                        class="ml-1 inline-block rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-cti-laranja-texto"
-                      >Upsell</span>
+                        class="ml-1 inline-flex items-center gap-0.5 rounded-full bg-orange-50 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-cti-laranja-texto ring-1 ring-orange-200"
+                      ><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" :d="ICONE_UPSELL" /></svg>Upsell</span>
                     </p>
                     <p class="mt-0.5 text-xs text-gray-500">
                       {{ cliente.codigo_cliente }} · {{ cliente.segmento }} · {{ cliente.consultor || '—' }}
                     </p>
                   </div>
-                  <span class="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-cti-azul">{{ cliente.nivel_cliente }}</span>
+                  <span
+                    class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                    :class="estiloNivel(cliente.nivel_cliente)"
+                    :title="'Nível ' + cliente.nivel_cliente"
+                  >{{ cliente.nivel_cliente }}</span>
                 </div>
 
                 <p class="mt-2 text-sm font-semibold text-cti-grafite">
                   {{ cliente.faturamento != null ? formatarMoeda(cliente.faturamento) : '—' }}
                   <span class="font-normal text-gray-500">· desde {{ formatarData(cliente.data_contratacao) }}</span>
                 </p>
-                <p class="mt-1 text-xs text-gray-500">{{ cliente.servico || '—' }}</p>
+                <ul v-if="listaServicos(cliente).length" class="mt-2 flex flex-wrap gap-1">
+                  <li
+                    v-for="servico in listaServicos(cliente)"
+                    :key="servico"
+                    class="rounded-md border border-blue-100 bg-blue-50 px-1.5 py-0.5 text-[11px] text-cti-azul-escuro"
+                  >{{ servico }}</li>
+                </ul>
+                <p v-else class="mt-1 text-xs text-gray-500">—</p>
                 <p v-if="motivosUpsell(cliente)" class="mt-1 text-xs text-cti-laranja-texto">{{ motivosUpsell(cliente)[0] }}</p>
 
                 <div v-if="mostrarAcoes" class="mt-3 flex gap-2">
@@ -588,7 +682,7 @@ const classeCampo = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-s
                     type="button"
                     :disabled="excluindo === cliente.codigo_cliente"
                     :aria-label="`Excluir ${cliente.nome_cliente}`"
-                    class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-semibold text-red-500 disabled:opacity-50"
+                    class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-semibold text-red-600 disabled:opacity-50"
                     @click="confirmarExclusao(cliente)"
                   >
                     {{ excluindo === cliente.codigo_cliente ? 'Excluindo...' : 'Excluir' }}
