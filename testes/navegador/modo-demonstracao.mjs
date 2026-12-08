@@ -20,7 +20,9 @@ await p.goto(B + '/upload'); await p.waitForTimeout(800)
 await p.locator('input[type=file]').setInputFiles(PLANILHA_PROFESSOR)
 await p.getByRole('button', { name: 'Verificar planilha' }).click(); await p.waitForTimeout(1500)
 const rev = await p.locator('main').innerText()
-confere('revisão da planilha do professor (32 prontas, 4 com erro)', /Podem ser importadas\s+32/.test(rev) && /Com erro\s+4/.test(rev))
+// Original do professor: 36 linhas, 4 com erro. Cópia usada na apresentação: 38 linhas,
+// com 2 a mais de nível "E" (CTI036 e CTI037), então 6 com erro. As 32 prontas são as mesmas.
+confere('revisão da planilha do professor (32 prontas, 4 ou 6 com erro)', /Podem ser importadas\s+32/.test(rev) && /Com erro\s+[46]\b/.test(rev))
 await p.getByRole('button', { name: /continuar/i }).first().click(); await p.waitForTimeout(500)
 await p.getByRole('button', { name: /^(Re)?[Ii]mportar \d+ clientes/ }).click(); await p.waitForTimeout(1500)
 confere('importação concluída', await p.getByRole('heading', { name: /clientes importados/ }).count() === 1)
