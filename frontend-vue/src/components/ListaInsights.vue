@@ -102,11 +102,13 @@ const formatarPercentual = valor => `${valor.toLocaleString('pt-BR', { maximumFr
         Carteira e equipe
       </h3>
 
+      <!-- Em 2 colunas, um card que sobre sozinho na última linha ocupa a
+           largura toda (sem espaço vazio ao lado) -->
       <ul class="grid grid-cols-1 gap-3 @lg:grid-cols-2 @5xl:grid-cols-4">
         <li
           v-for="item in comerciais"
           :key="item.descricao"
-          class="relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white p-4 pt-5"
+          class="relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white p-4 pt-5 @lg:@max-5xl:last:odd:col-span-2"
         >
           <span class="absolute inset-x-0 top-0 h-1" :class="corTema(item).faixa" aria-hidden="true"></span>
 
@@ -137,13 +139,15 @@ const formatarPercentual = valor => `${valor.toLocaleString('pt-BR', { maximumFr
         Análises estatísticas
       </h3>
 
-      <ul class="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @5xl:grid-cols-3">
+      <!-- 3 colunas já em largura média (são 3 análises); em 2 colunas, o
+           card que sobrar sozinho ocupa a largura toda -->
+      <ul class="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @3xl:grid-cols-3">
         <li
           v-for="item in estatisticos"
           :key="item.descricao"
-          class="flex min-w-0 flex-col rounded-lg border border-gray-200 bg-white p-4"
+          class="flex min-w-0 flex-col rounded-lg border border-gray-200 bg-white p-4 @2xl:@max-3xl:last:odd:col-span-2"
         >
-          <div class="flex items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600" aria-hidden="true">
               <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" :d="ICONES[item.icone]" />
