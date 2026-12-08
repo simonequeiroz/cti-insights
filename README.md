@@ -268,7 +268,7 @@ A interface é responsiva. No celular, o menu lateral vira um menu hambúrguer.
 | Fluxo completo | Login, importação de uma planilha, conferência no Dashboard e em Clientes, e logout |
 | CI (automático) | A cada Pull Request e push na `main`, o GitHub Actions roda os testes do Java, o lint e o build do Vue e a checagem do Python |
 
-Os prints e a saída dos testes estão em [`evidencias/entrega-final/`](evidencias/entrega-final/). Os da Sprint 2 estão em [`evidencias/sprint-2/`](evidencias/sprint-2/).
+A estratégia de testes, o que roda no CI e os bugs que os testes pegaram estão em [docs/QUALIDADE-E-TESTES.md](docs/QUALIDADE-E-TESTES.md). Os prints e a saída dos testes estão em [`evidencias/entrega-final/`](evidencias/entrega-final/). Os da Sprint 2 estão em [`evidencias/sprint-2/`](evidencias/sprint-2/).
 
 ## Segurança e dados
 
@@ -331,6 +331,8 @@ por Pull Request. O histórico está em
 - **Automação Industrial (HTTP/REST × Modbus):** [docs/AUTOMACAO-INDUSTRIAL.md](docs/AUTOMACAO-INDUSTRIAL.md)
 - **Guia de acesso (login, cadastro, papéis e gestão de usuários):** [docs/GUIA-DE-ACESSO.md](docs/GUIA-DE-ACESSO.md)
 - **Divisão de tarefas:** [docs/DIVISAO-DE-TAREFAS.md](docs/DIVISAO-DE-TAREFAS.md)
+- **Deploy (DevOps):** [docs/DEPLOY.md](docs/DEPLOY.md)
+- **Qualidade e testes (QA):** [docs/QUALIDADE-E-TESTES.md](docs/QUALIDADE-E-TESTES.md)
 - Fluxo do sistema: [docs/FLUXO-DO-SISTEMA.md](docs/FLUXO-DO-SISTEMA.md)
 - Front-End e formato da planilha: [frontend-vue/README.md](frontend-vue/README.md)
 - Contrato da API: [frontend-vue/API-CONTRATO.md](frontend-vue/API-CONTRATO.md)
