@@ -45,13 +45,19 @@ outra vez. **Não escreva senhas aqui:** o repositório é público.
   Os números são os mesmos de 07/12: seção 7 do relatório e slide 10 não
   mudam.
 
-- **Slides:** só existe a versão final no Google Drive, com estrela:
-  **"✅ CTI Insights — APRESENTAR 10-12 (versão final)"**, id
-  `1G3KRt-gMwIvOVg2gfeLeKKd_8hXGWm9Q93sGtP8-328`.
-  - Letras maiores e uma frase de contexto em cada slide.
-  - Etiqueta "ÁREA · NOME" em cada slide de squad.
+- **Slides:** o deck que vale é **"CTI Insights — Apresentação 10 12"**, com
+  estrela no Google Drive, id `1Y8cUofxGRh7SQfrYWQTyXeWZlhhjldpGkXZe8EV0c1Q`.
+  Ele distribui os slides entre os integrantes, com o nome de quem apresenta
+  em cada um. O deck anterior foi renomeado para **"(ANTIGO, não usar) …"** e
+  perdeu a estrela.
   - As anotações do apresentador trazem o roteiro falado e o tempo de cada
-    slide, cerca de 12 min no total.
+    slide: somam **12:45**, perto do limite de 13 min.
+  - Conferido em 09/12: os 12 slides, sem texto vazando; slide 8 com
+    marcadores iguais; card "94%" do slide 12 dentro da caixa; números iguais
+    aos testes de hoje.
+  - Ajustado em 09/12: subtítulo do slide 1 não encosta mais na forma
+    vermelha; anotação do slide 10 com "usuários 31/31"; anotação do slide 11
+    diz que a planilha já está no banco (importada em 08/12).
 
 ## Pendências (em ordem)
 
@@ -63,20 +69,14 @@ URL do Neon **sem** `-pooler`.
 
 ### 1. Correções nos slides
 
-1. **Ensaiar com cronômetro,** usando as anotações do apresentador. O alvo
-   é 12 minutos; o limite é 13.
-2. **Slide 8 (Banco):** o marcador do 3º item ("Histórico") é um quadrado, e
-   os outros são bolinhas. Trocar pela bolinha vermelha.
-3. **Slide 12:** no card "94%", o texto ficou bem perto da borda de baixo.
-   Conferir no modo apresentação.
-4. **Slide 11 (demonstração):** o relógio **não aparece** na etapa
-   Confirmar. Ele só começa depois do clique em "Importar N clientes"
-   (`EtapaConfirmar.vue`). Para mostrar o relógio, seria preciso importar de
-   verdade: reimportar a mesma `dados.xlsx` mantém a carteira, mas acrescenta
-   uma linha no histórico. Se mudar o roteiro, atualizar as anotações desse
-   slide.
-5. Conferir no modo apresentação, em tela cheia, se nenhum texto vaza das
-   caixas.
+1. **Ensaiar com cronômetro,** usando as anotações do apresentador. Os
+   tempos somam 12:45 e o limite é 13: cortar uns 45 s, de preferência nos
+   slides 2 (1:30) e 11 (1:45).
+2. **Slide 11 (demonstração):** o relógio só aparece depois do clique em
+   "Importar N clientes" (`EtapaConfirmar.vue`), não na etapa Confirmar. A
+   anotação já diz para confirmar só se o servidor respondeu rápido no
+   aquecimento; reimportar a mesma `dados.xlsx` mantém a carteira e só
+   acrescenta uma linha no histórico.
 
 ### 2. Antes de apresentar (quinta, 10/12)
 
