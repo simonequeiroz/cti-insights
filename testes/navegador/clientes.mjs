@@ -60,7 +60,9 @@ confere('celular: sem rolagem lateral', await p.evaluate(()=>document.documentEl
 const ed = p.getByRole('button',{name:/^Editar /}).first(); const eb = await ed.boundingBox()
 confere('celular: Editar visível sem arrastar para o lado', eb && eb.x >= 0 && eb.x + eb.width <= 390, eb && `x=${Math.round(eb.x)}`)
 await p.getByRole('combobox',{name:'Ordenar por'}).selectOption('faturamento:desc'); await p.waitForTimeout(300)
-confere('celular: ordenar pela lista', /Fábrica Nacional|Indústria|7\.200/.test(await p.locator('ul li').first().innerText()), (await p.locator('ul li').first().innerText()).split('\n')[0])
+// Só os cards de cliente: as etiquetas de serviço também são <li>, dentro de cada card
+const primeiroCard = p.locator('ul.divide-y > li').first()
+confere('celular: ordenar pela lista', /Fábrica Nacional|Indústria|7\.200/.test(await primeiroCard.innerText()), (await primeiroCard.innerText()).split('\n')[0])
 await p.screenshot({ path:`${out}/cli2-celular.png`, fullPage:true })
 confere('sem erros de JavaScript', erros.length===0, erros.join(' | '))
 await b.close(); console.log(`\nResumo: ${ok} OK, ${falha} FALHA`)
